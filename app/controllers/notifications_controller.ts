@@ -1,10 +1,10 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import NotificationService from '#services/notification_service'
-import VexoraException from '#exceptions/vexora_exception'
+import TanakraException from '#exceptions/tanakra_exception'
 
 /**
- * In-App Notification Inbox & Real-Time SSE Controller.
- * All operations are strictly scoped to `(tenantCompanyId, auth.user.id)`.
+ * Kotak masuk notifikasi dan kanal SSE. Semua operasi dibatasi ke
+ * pengguna yang sedang login.
  */
 export default class NotificationsController {
   private notifications = new NotificationService()
@@ -12,7 +12,7 @@ export default class NotificationsController {
   /**
    * GET /api/v1/notifications?page=1&limit=20&unreadOnly=false
    */
-  async index({ auth, tenantCompanyId, request, locale }: HttpContext) {
+  async index({ auth, request, locale }: HttpContext) {
     const user = auth.getUserOrFail()
     const parsedPage = Number(request.input('page', 1))
     const parsedLimit = Number(request.input('limit', 20))
@@ -23,7 +23,6 @@ export default class NotificationsController {
     const unreadOnly = String(request.input('unreadOnly', 'false')) === 'true'
 
     const result = await this.notifications.listForUser({
-      companyId: tenantCompanyId!,
       userId: user.id,
       locale,
       page,
@@ -44,9 +43,9 @@ export default class NotificationsController {
   /**
    * GET /api/v1/notifications/unread-count
    */
-  async unreadCount({ auth, tenantCompanyId }: HttpContext) {
+  async unreadCount({ auth }: HttpContext) {
     const user = auth.getUserOrFail()
-    const unreadCount = await this.notifications.getUnreadCount(tenantCompanyId!, user.id)
+    const unreadCount = await this.notifications.getUnreadCount(user.id)
     return {
       success: true,
       data: { unreadCount },
@@ -55,14 +54,12 @@ export default class NotificationsController {
 
   /**
    * GET /api/v1/notifications/stream
-   * Server-Sent Events (SSE) live push channel backed by Redis Pub/Sub.
-   * Cleanly disposes Redis subscriber and heartbeat timer on disconnect.
+   * Kanal Server-Sent Events yang didukung Redis Pub/Sub.
    */
-  async stream({ auth, tenantCompanyId, locale, request, response }: HttpContext) {
+  async stream({ auth, locale, request, response }: HttpContext) {
     const user = auth.getUserOrFail()
     const rawRes = response.response
 
-    // Relay headers already staged by AdonisJS middleware (CORS, Shield, Content-Language)
     const stagedHeaders: Record<string, string | string[] | number> = {}
     for (const [key, val] of Object.entries(response.getHeaders())) {
       if (val !== undefined) {
@@ -83,17 +80,12 @@ export default class NotificationsController {
       rawRes.write(`event: ${eventName}\ndata: ${JSON.stringify(data)}\n\n`)
     }
 
-    const initialUnread = await this.notifications.getUnreadCount(tenantCompanyId!, user.id)
+    const initialUnread = await this.notifications.getUnreadCount(user.id)
     sendEvent('connected', { unreadCount: initialUnread, timestamp: new Date().toISOString() })
 
-    const unsubscribe = this.notifications.subscribeUserStream(
-      tenantCompanyId!,
-      user.id,
-      locale,
-      (item) => {
-        sendEvent('notification', item)
-      }
-    )
+    const unsubscribe = this.notifications.subscribeUserStream(user.id, locale, (item) => {
+      sendEvent('notification', item)
+    })
 
     const heartbeat = setInterval(() => {
       if (!rawRes.writableEnded) {
@@ -101,35 +93,38 @@ export default class NotificationsController {
       }
     }, 25_000)
 
-    await new Promise<void>((resolve) => {
-      let cleanedUp = false
-      const cleanup = () => {
-        if (cleanedUp) return
-        cleanedUp = true
-        clearInterval(heartbeat)
-        void unsubscribe().finally(() => {
-          if (!rawRes.writableEnded) {
-            rawRes.end()
-          }
+    try {
+      await new Promise<void>((resolve) => {
+        let cleanedUp = false
+        const cleanup = () => {
+          if (cleanedUp) return
+          cleanedUp = true
+          clearInterval(heartbeat)
           resolve()
-        })
-      }
+        }
 
-      request.request.once('close', cleanup)
-      request.request.once('aborted', cleanup)
-    })
+        request.request.once('close', cleanup)
+        request.request.once('aborted', cleanup)
+      })
+    } finally {
+      clearInterval(heartbeat)
+      await unsubscribe()
+      if (!rawRes.writableEnded) {
+        rawRes.end()
+      }
+    }
   }
 
   /**
    * PATCH /api/v1/notifications/:id/read
    */
-  async markAsRead({ auth, tenantCompanyId, params }: HttpContext) {
+  async markAsRead({ auth, params }: HttpContext) {
     const user = auth.getUserOrFail()
-    const updated = await this.notifications.markAsRead(tenantCompanyId!, user.id, params.id)
+    const updated = await this.notifications.markAsRead(user.id, params.id)
     if (!updated) {
-      throw new VexoraException('messages.tenant.not_found', { status: 404 })
+      throw new TanakraException('messages.common.not_found', { status: 404, code: 'E_NOT_FOUND' })
     }
-    const unreadCount = await this.notifications.getUnreadCount(tenantCompanyId!, user.id)
+    const unreadCount = await this.notifications.getUnreadCount(user.id)
     return {
       success: true,
       data: { id: updated.id, readAt: updated.readAt?.toISO() ?? null, unreadCount },
@@ -139,9 +134,9 @@ export default class NotificationsController {
   /**
    * PATCH /api/v1/notifications/read-all
    */
-  async markAllAsRead({ auth, tenantCompanyId }: HttpContext) {
+  async markAllAsRead({ auth }: HttpContext) {
     const user = auth.getUserOrFail()
-    await this.notifications.markAllAsRead(tenantCompanyId!, user.id)
+    await this.notifications.markAllAsRead(user.id)
     return {
       success: true,
       data: { unreadCount: 0 },
@@ -151,13 +146,13 @@ export default class NotificationsController {
   /**
    * DELETE /api/v1/notifications/:id
    */
-  async destroy({ auth, tenantCompanyId, params }: HttpContext) {
+  async destroy({ auth, params }: HttpContext) {
     const user = auth.getUserOrFail()
-    const deleted = await this.notifications.deleteForUser(tenantCompanyId!, user.id, params.id)
+    const deleted = await this.notifications.deleteForUser(user.id, params.id)
     if (!deleted) {
-      throw new VexoraException('messages.tenant.not_found', { status: 404 })
+      throw new TanakraException('messages.common.not_found', { status: 404, code: 'E_NOT_FOUND' })
     }
-    const unreadCount = await this.notifications.getUnreadCount(tenantCompanyId!, user.id)
+    const unreadCount = await this.notifications.getUnreadCount(user.id)
     return {
       success: true,
       data: { unreadCount },

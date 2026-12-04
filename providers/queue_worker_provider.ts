@@ -10,7 +10,7 @@ export default class QueueWorkerProvider {
 
   async ready() {
     if (this.app.getEnvironment() === 'web') {
-      QueueService.startWorkers()
+      await QueueService.startWorkers()
     }
   }
 

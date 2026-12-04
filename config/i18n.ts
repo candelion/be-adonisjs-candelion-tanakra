@@ -2,10 +2,10 @@ import app from '@adonisjs/core/services/app'
 import { defineConfig, formatters, loaders } from '@adonisjs/i18n'
 
 const i18nConfig = defineConfig({
-  defaultLocale: 'en',
-  supportedLocales: ['en', 'id'],
+  defaultLocale: 'id',
+  supportedLocales: ['id', 'en'],
   fallbackLocales: {
-    id: 'en',
+    en: 'id',
   },
   formatter: formatters.icu(),
   loaders: [

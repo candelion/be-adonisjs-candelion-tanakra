@@ -4,12 +4,15 @@ import { Redis } from 'ioredis'
 import env from '#start/env'
 import redis from '@adonisjs/redis/services/main'
 import Notification from '#models/notification'
-import Company from '#models/company'
 import User from '#models/user'
-import type { BilingualText, NotificationType, SupportedLocale } from '../types/vexora.js'
+import type {
+  BilingualText,
+  NotificationType,
+  SupportedLocale,
+  UserRole,
+} from '../types/tanakra.js'
 
 export interface CreateNotificationInput {
-  companyId: string
   userId: string
   actorUserId?: string | null
   type: NotificationType
@@ -37,24 +40,38 @@ export interface SerializedNotification {
   createdAt: string
 }
 
+interface LiveNotificationPayload {
+  id: string
+  type: NotificationType
+  titleI18n: BilingualText
+  bodyI18n: BilingualText
+  actionUrl: string | null
+  referenceType: string | null
+  referenceId: string | null
+  metadata: Record<string, unknown>
+  isRead: boolean
+  readAt: string | null
+  createdAt: string
+}
+
 /**
- * Local in-process EventEmitter fallback for single-node SSE delivery when Redis pub/sub
- * is unavailable, paired with Redis Pub/Sub for horizontal multi-instance fan-out.
+ * Bus lokal dalam proses untuk pengiriman SSE ketika Redis Pub/Sub tidak tersedia.
+ * Redis Pub/Sub dipakai untuk menyebarkan notifikasi antar instance.
  */
 const localNotificationBus = new EventEmitter()
 localNotificationBus.setMaxListeners(1000)
 
 export default class NotificationService {
-  static channelName(companyId: string, userId: string): string {
-    return `vexora:notifications:${companyId}:${userId}`
+  static channelName(userId: string): string {
+    return `tanakra:notifications:${userId}`
   }
 
   static serialize(notification: Notification, locale: SupportedLocale): SerializedNotification {
     return {
       id: notification.id,
       type: notification.type,
-      title: notification.titleI18n?.[locale] ?? notification.titleI18n?.en ?? '',
-      body: notification.bodyI18n?.[locale] ?? notification.bodyI18n?.en ?? '',
+      title: notification.titleI18n?.[locale] ?? notification.titleI18n?.id ?? '',
+      body: notification.bodyI18n?.[locale] ?? notification.bodyI18n?.id ?? '',
       titleI18n: notification.titleI18n,
       bodyI18n: notification.bodyI18n,
       actionUrl: notification.actionUrl,
@@ -67,12 +84,8 @@ export default class NotificationService {
     }
   }
 
-  /**
-   * Publishes a newly created notification to Redis Pub/Sub + local bus for instant SSE delivery.
-   */
-  private async broadcastLive(notification: Notification) {
-    const channel = NotificationService.channelName(notification.companyId, notification.userId)
-    const rawPayload = JSON.stringify({
+  private toLivePayload(notification: Notification): LiveNotificationPayload {
+    return {
       id: notification.id,
       type: notification.type,
       titleI18n: notification.titleI18n,
@@ -84,45 +97,37 @@ export default class NotificationService {
       isRead: false,
       readAt: null,
       createdAt: notification.createdAt.toISO() ?? new Date().toISOString(),
-    })
+    }
+  }
+
+  private async broadcastLive(notification: Notification) {
+    const channel = NotificationService.channelName(notification.userId)
+    const rawPayload = JSON.stringify(this.toLivePayload(notification))
 
     localNotificationBus.emit(channel, rawPayload)
 
     try {
       await redis.publish(channel, rawPayload)
     } catch {
-      // Local in-process SSE subscribers still received the event
+      // Pelanggan SSE di proses ini tetap menerima event lewat localNotificationBus
     }
   }
 
   /**
-   * Subscribes an SSE connection to live notifications for `(companyId, userId)`.
-   * Returns a clean `unsubscribe()` disposer that closes dedicated Redis subscriber resources.
+   * Menghubungkan satu koneksi SSE ke notifikasi pengguna.
+   * Mengembalikan fungsi `unsubscribe()` yang menutup koneksi Redis pelanggan.
    */
   subscribeUserStream(
-    companyId: string,
     userId: string,
     locale: SupportedLocale,
     onNotification: (item: SerializedNotification) => void
   ): () => Promise<void> {
-    const channel = NotificationService.channelName(companyId, userId)
+    const channel = NotificationService.channelName(userId)
     const seenIds = new Set<string>()
 
     const dispatchRaw = (raw: string) => {
       try {
-        const parsed = JSON.parse(raw) as {
-          id: string
-          type: NotificationType
-          titleI18n: BilingualText
-          bodyI18n: BilingualText
-          actionUrl: string | null
-          referenceType: string | null
-          referenceId: string | null
-          metadata: Record<string, unknown>
-          isRead: boolean
-          readAt: string | null
-          createdAt: string
-        }
+        const parsed = JSON.parse(raw) as LiveNotificationPayload
         if (seenIds.has(parsed.id)) return
         seenIds.add(parsed.id)
         if (seenIds.size > 200) {
@@ -132,11 +137,11 @@ export default class NotificationService {
 
         onNotification({
           ...parsed,
-          title: parsed.titleI18n?.[locale] ?? parsed.titleI18n?.en ?? '',
-          body: parsed.bodyI18n?.[locale] ?? parsed.bodyI18n?.en ?? '',
+          title: parsed.titleI18n?.[locale] ?? parsed.titleI18n?.id ?? '',
+          body: parsed.bodyI18n?.[locale] ?? parsed.bodyI18n?.id ?? '',
         })
       } catch {
-        // Ignore malformed event payloads
+        // Abaikan payload event yang rusak
       }
     }
 
@@ -156,7 +161,7 @@ export default class NotificationService {
       })
 
       subscriber.on('error', () => {
-        // Silently degrade to localNotificationBus when Redis is offline
+        // Turun ke localNotificationBus ketika Redis tidak tersedia
       })
       subscriber.on('message', (msgChannel: string, message: string) => {
         if (msgChannel === channel) {
@@ -181,7 +186,7 @@ export default class NotificationService {
             ])
           }
         } catch {
-          // Ignore Redis disconnect errors
+          // Abaikan error putus koneksi Redis
         } finally {
           sub.disconnect()
         }
@@ -190,11 +195,10 @@ export default class NotificationService {
   }
 
   /**
-   * Persists a notification in PostgreSQL and broadcasts it live over SSE.
+   * Menyimpan notifikasi di PostgreSQL lalu menyiarkannya lewat SSE.
    */
   async sendToUser(input: CreateNotificationInput): Promise<Notification> {
     const created = await Notification.create({
-      companyId: input.companyId,
       userId: input.userId,
       actorUserId: input.actorUserId ?? null,
       type: input.type,
@@ -212,19 +216,17 @@ export default class NotificationService {
   }
 
   /**
-   * Sends a notification to multiple distinct users inside the same company.
+   * Mengirim notifikasi yang sama ke beberapa pengguna.
    */
   async sendToUsers(
-    companyId: string,
     userIds: string[],
-    payload: Omit<CreateNotificationInput, 'companyId' | 'userId'>
+    payload: Omit<CreateNotificationInput, 'userId'>
   ): Promise<Notification[]> {
     const uniqueIds = Array.from(new Set(userIds.filter(Boolean)))
     if (uniqueIds.length === 0) return []
 
     const createdList = await Notification.createMany(
       uniqueIds.map((userId) => ({
-        companyId,
         userId,
         actorUserId: payload.actorUserId ?? null,
         type: payload.type,
@@ -238,98 +240,34 @@ export default class NotificationService {
       }))
     )
 
-    await Promise.all(createdList.map((n) => this.broadcastLive(n)))
+    for (const notification of createdList) {
+      await this.broadcastLive(notification)
+    }
     return createdList
   }
 
   /**
-   * Notifies all active users with the given roles inside a tenant company.
+   * Memberi notifikasi ke semua pengguna aktif dengan peran tertentu.
    */
   async notifyRoles(
-    companyId: string,
-    roles: Array<'company_admin' | 'curator' | 'creator' | 'learner'>,
-    payload: Omit<CreateNotificationInput, 'companyId' | 'userId'>,
+    roles: UserRole[],
+    payload: Omit<CreateNotificationInput, 'userId'>,
     excludeUserId?: string
   ) {
     const recipients = await User.query()
-      .where('company_id', companyId)
       .whereIn('role', roles)
       .where('is_active', true)
       .whereNull('deleted_at')
       .select('id')
 
     const targetIds = recipients
-      .map((u) => u.id)
+      .map((user) => user.id)
       .filter((id) => !excludeUserId || id !== excludeUserId)
 
-    return this.sendToUsers(companyId, targetIds, payload)
-  }
-
-  /**
-   * Checks whether a company has crossed 80% or 100% of its Video Minutes or File Storage quota
-   * and notifies all `company_admin` users (deduplicated per 24h via Redis).
-   */
-  async checkAndNotifyQuotaThreshold(companyId: string, kind: 'video' | 'storage') {
-    const company = await Company.find(companyId)
-    if (!company) return
-
-    const used =
-      kind === 'video' ? Number(company.usedVideoSeconds) : Number(company.usedStorageBytes)
-    const max =
-      kind === 'video' ? Number(company.maxVideoSeconds) : Number(company.maxStorageBytes)
-
-    if (max <= 0) return
-    const pct = (used / max) * 100
-    const threshold = pct >= 100 ? 100 : pct >= 80 ? 80 : 0
-    if (threshold === 0) return
-
-    const dedupeKey = `notif:quota:${companyId}:${kind}:${threshold}`
-    try {
-      const acquired = await redis.set(dedupeKey, '1', 'EX', 60 * 60 * 24, 'NX')
-      if (!acquired) return
-    } catch {
-      // Proceed cleanly if Redis is offline
-    }
-
-    const titleEn =
-      kind === 'video'
-        ? threshold >= 100
-          ? 'Video Duration Quota Reached (100%)'
-          : 'Video Duration Quota Almost Full (80%+)'
-        : threshold >= 100
-          ? 'File Storage Quota Reached (100%)'
-          : 'File Storage Quota Almost Full (80%+)'
-
-    const titleId =
-      kind === 'video'
-        ? threshold >= 100
-          ? 'Kuota Durasi Video Penuh (100%)'
-          : 'Kuota Durasi Video Hampir Penuh (80%+)'
-        : threshold >= 100
-          ? 'Kuota Penyimpanan File Penuh (100%)'
-          : 'Kuota Penyimpanan File Hampir Penuh (80%+)'
-
-    const usedFormatted =
-      kind === 'video'
-        ? `${(used / 60).toFixed(1)} / ${(max / 60).toFixed(0)} min`
-        : `${(used / 1024 ** 3).toFixed(2)} / ${(max / 1024 ** 3).toFixed(0)} GB`
-
-    await this.notifyRoles(companyId, ['company_admin'], {
-      type: 'quota_warning',
-      titleI18n: { en: titleEn, id: titleId },
-      bodyI18n: {
-        en: `Your company has used ${pct.toFixed(0)}% (${usedFormatted}). Upgrade your plan or delete unused media to free space.`,
-        id: `Perusahaan Anda telah menggunakan ${pct.toFixed(0)}% (${usedFormatted}). Upgrade paket atau hapus media yang tidak terpakai untuk membebaskan kuota.`,
-      },
-      actionUrl: '/admin',
-      referenceType: 'company',
-      referenceId: company.id,
-      metadata: { kind, threshold, percentage: Number(pct.toFixed(1)) },
-    })
+    return this.sendToUsers(targetIds, payload)
   }
 
   async listForUser(params: {
-    companyId: string
     userId: string
     locale: SupportedLocale
     page?: number
@@ -339,10 +277,7 @@ export default class NotificationService {
     const page = Math.max(1, params.page ?? 1)
     const limit = Math.min(50, Math.max(1, params.limit ?? 20))
 
-    const query = Notification.query()
-      .where('company_id', params.companyId)
-      .where('user_id', params.userId)
-      .orderBy('created_at', 'desc')
+    const query = Notification.query().where('user_id', params.userId).orderBy('created_at', 'desc')
 
     if (params.unreadOnly) {
       query.whereNull('read_at')
@@ -350,7 +285,7 @@ export default class NotificationService {
 
     const [paginated, unreadCount] = await Promise.all([
       query.paginate(page, limit),
-      this.getUnreadCount(params.companyId, params.userId),
+      this.getUnreadCount(params.userId),
     ])
 
     return {
@@ -360,9 +295,8 @@ export default class NotificationService {
     }
   }
 
-  async getUnreadCount(companyId: string, userId: string): Promise<number> {
+  async getUnreadCount(userId: string): Promise<number> {
     const row = await Notification.query()
-      .where('company_id', companyId)
       .where('user_id', userId)
       .whereNull('read_at')
       .count('* as total')
@@ -370,39 +304,36 @@ export default class NotificationService {
     return Number(row?.$extras.total ?? 0)
   }
 
-  async markAsRead(companyId: string, userId: string, notificationId: string) {
-    const notif = await Notification.query()
+  async markAsRead(userId: string, notificationId: string) {
+    const notification = await Notification.query()
       .where('id', notificationId)
-      .where('company_id', companyId)
       .where('user_id', userId)
       .first()
 
-    if (!notif) return null
+    if (!notification) return null
 
-    if (!notif.readAt) {
-      notif.readAt = DateTime.utc()
-      await notif.save()
+    if (!notification.readAt) {
+      notification.readAt = DateTime.utc()
+      await notification.save()
     }
-    return notif
+    return notification
   }
 
-  async markAllAsRead(companyId: string, userId: string) {
+  async markAllAsRead(userId: string) {
     await Notification.query()
-      .where('company_id', companyId)
       .where('user_id', userId)
       .whereNull('read_at')
       .update({ read_at: DateTime.utc().toSQL() })
   }
 
-  async deleteForUser(companyId: string, userId: string, notificationId: string): Promise<boolean> {
-    const notif = await Notification.query()
+  async deleteForUser(userId: string, notificationId: string): Promise<boolean> {
+    const notification = await Notification.query()
       .where('id', notificationId)
-      .where('company_id', companyId)
       .where('user_id', userId)
       .first()
 
-    if (!notif) return false
-    await notif.delete()
+    if (!notification) return false
+    await notification.delete()
     return true
   }
 }

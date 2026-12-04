@@ -4,9 +4,12 @@
       "email": "email",
       "password": "kata sandi",
       "full_name": "nama lengkap",
-      "title": "judul",
-      "explanation": "pembahasan jawaban",
-      "exp_reward": "bobot EXP"
+      "job_title": "jabatan",
+      "phone": "nomor telepon",
+      "preferred_language": "bahasa pilihan",
+      "current_password": "kata sandi saat ini",
+      "new_password": "kata sandi baru",
+      "confirm_password": "konfirmasi kata sandi baru"
     },
     "messages": {
       "required": "Kolom {field} wajib diisi.",
@@ -20,7 +23,9 @@
       "boolean": "Kolom {field} harus bernilai benar atau salah.",
       "enum": "Nilai {field} yang dipilih tidak valid.",
       "uuid": "Kolom {field} harus berupa UUID yang valid.",
-      "array": "Kolom {field} harus berupa daftar (array)."
+      "array": "Kolom {field} harus berupa daftar (array).",
+      "confirmed": "Konfirmasi {field} tidak cocok.",
+      "regex": "Format {field} tidak valid."
     }
   }
 }

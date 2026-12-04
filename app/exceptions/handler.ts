@@ -25,9 +25,9 @@ export default class HttpExceptionHandler extends ExceptionHandler {
         error: {
           code: 'E_INVALID_IDENTIFIER',
           message:
-            ctx.locale === 'id'
-              ? 'Format ID yang diberikan tidak valid.'
-              : 'Invalid identifier format.',
+            ctx.locale === 'en'
+              ? 'Invalid identifier format.'
+              : 'Format ID yang diberikan tidak valid.',
         },
       })
     }
@@ -38,9 +38,9 @@ export default class HttpExceptionHandler extends ExceptionHandler {
         error: {
           code: 'E_DUPLICATE_CONFLICT',
           message:
-            ctx.locale === 'id'
-              ? 'Data dengan nilai unik tersebut sudah terdaftar.'
-              : 'A record with this unique value already exists.',
+            ctx.locale === 'en'
+              ? 'A record with this unique value already exists.'
+              : 'Data dengan nilai unik tersebut sudah terdaftar.',
         },
       })
     }

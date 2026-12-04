@@ -4,9 +4,12 @@
       "email": "email",
       "password": "password",
       "full_name": "full name",
-      "title": "title",
-      "explanation": "answer explanation",
-      "exp_reward": "EXP reward"
+      "job_title": "job title",
+      "phone": "phone number",
+      "preferred_language": "preferred language",
+      "current_password": "current password",
+      "new_password": "new password",
+      "confirm_password": "new password confirmation"
     },
     "messages": {
       "required": "The {field} field is required.",
@@ -20,7 +23,9 @@
       "boolean": "The {field} field must be true or false.",
       "enum": "The selected {field} value is invalid.",
       "uuid": "The {field} field must be a valid UUID.",
-      "array": "The {field} field must be an array."
+      "array": "The {field} field must be an array.",
+      "confirmed": "The {field} confirmation does not match.",
+      "regex": "The {field} format is invalid."
     }
   }
 }

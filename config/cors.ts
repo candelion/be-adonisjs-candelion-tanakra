@@ -1,37 +1,29 @@
-import app from '@adonisjs/core/services/app'
 import env from '#start/env'
 import { defineConfig } from '@adonisjs/cors'
 
-function resolveAllowedOrigins(): boolean | string[] {
-  if (app.inDev) {
-    return true
-  }
-
+/**
+ * Hanya origin frontend yang tercantum di `CORS_ORIGIN` (dipisah koma) dan
+ * `FRONTEND_URL` yang diizinkan memanggil API dengan cookie.
+ */
+function resolveAllowedOrigins(): string[] {
   const origins = new Set<string>()
-  const corsOrigin = env.get('CORS_ORIGIN')
-  const frontendUrl = env.get('FRONTEND_URL')
 
-  if (corsOrigin) {
-    for (const entry of corsOrigin.split(',')) {
+  for (const value of [env.get('CORS_ORIGIN'), env.get('FRONTEND_URL')]) {
+    if (!value) continue
+    for (const entry of value.split(',')) {
       const trimmed = entry.trim().replace(/\/$/, '')
       if (trimmed) origins.add(trimmed)
     }
   }
 
-  if (frontendUrl) {
-    origins.add(frontendUrl.trim().replace(/\/$/, ''))
-  }
-
   return Array.from(origins)
 }
 
-/**
- * Configuration options to tweak the CORS policy.
- * Production uses an explicit allowlist derived from `CORS_ORIGIN` and `FRONTEND_URL`.
- */
+export const allowedOrigins = resolveAllowedOrigins()
+
 const corsConfig = defineConfig({
   enabled: true,
-  origin: resolveAllowedOrigins(),
+  origin: allowedOrigins,
   methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'],
   headers: true,
   exposeHeaders: ['X-RateLimit-Limit', 'X-RateLimit-Remaining', 'Retry-After'],

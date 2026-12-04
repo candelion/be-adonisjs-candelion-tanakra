@@ -11,9 +11,13 @@ const redisConfig = defineConfig({
       port: env.get('REDIS_PORT'),
       password: env.get('REDIS_PASSWORD'),
       db: env.get('REDIS_DB', 0),
-      keyPrefix: 'vexora:',
+      keyPrefix: 'tanakra:',
+      // Coba sambung singkat di awal, lalu mundur perlahan. Setelah 10 percobaan,
+      // coba sekali tiap 30 detik supaya log tidak banjir dan koneksi tetap
+      // pulih sendiri ketika Redis kembali.
       retryStrategy(times) {
-        return Math.min(times * 100, 3000)
+        if (times > 10) return 30_000
+        return Math.min(times * 500, 5000)
       },
     },
   },

@@ -1,7 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
 import redis from '@adonisjs/redis/services/main'
-import VexoraException from '#exceptions/vexora_exception'
+import TanakraException from '#exceptions/tanakra_exception'
 
 export interface RateLimitOptions {
   keyPrefix: string
@@ -79,12 +79,10 @@ export default class RateLimitMiddleware {
         end
         return {c, t}
       `
-      const result = (await redis.eval(
-        luaScript,
-        1,
-        bucketKey,
-        String(options.windowSeconds)
-      )) as [number, number]
+      const result = (await redis.eval(luaScript, 1, bucketKey, String(options.windowSeconds))) as [
+        number,
+        number,
+      ]
       count = Number(result[0] ?? 1)
       if (Number(result[1]) > 0) ttl = Number(result[1])
     } catch {
@@ -99,7 +97,7 @@ export default class RateLimitMiddleware {
 
     if (count > options.maxRequests) {
       ctx.response.header('Retry-After', String(ttl))
-      throw new VexoraException('messages.auth.too_many_requests', {
+      throw new TanakraException('messages.auth.too_many_requests', {
         status: 429,
         code: 'E_TOO_MANY_REQUESTS',
         params: { retryAfter: ttl },

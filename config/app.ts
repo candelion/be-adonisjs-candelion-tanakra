@@ -73,8 +73,9 @@ export const http = defineConfig({
 
     /**
      * Default lifetime for cookies managed by the HTTP layer.
+     * Sama dengan umur sesi login (lihat `SESSION_LIFETIME_HOURS`).
      */
-    maxAge: '2h',
+    maxAge: '8h',
 
     /**
      * Prevent JavaScript access to the cookie in the browser.
@@ -89,6 +90,6 @@ export const http = defineConfig({
     /**
      * Cross-site policy for cookie sending.
      */
-    sameSite: 'lax',
+    sameSite: 'strict',
   },
 })

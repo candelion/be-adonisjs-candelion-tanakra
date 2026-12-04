@@ -1,24 +1,23 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
 import i18nManager from '@adonisjs/i18n/services/main'
-import type { SupportedLocale } from '../types/vexora.js'
+import type { SupportedLocale } from '../types/tanakra.js'
+
+const SUPPORTED_LOCALES: SupportedLocale[] = ['id', 'en']
 
 /**
- * Resolves the active locale (`en` or `id`) from the `Accept-Language` HTTP header
- * (used by both Next.js Web and Flutter Mobile clients), falling back to the
- * authenticated user's persisted `preferredLanguage` or `'en'`.
- *
- * Also binds localized VineJS validation messages onto `ctx.request`.
+ * Menentukan bahasa respons (`id` atau `en`) dari query `?lang=` atau header
+ * `Accept-Language`, dengan fallback ke bahasa pilihan pengguna lalu `id`.
+ * Juga mengaitkan pesan validasi VineJS yang sudah diterjemahkan ke `ctx.request`.
  */
 export default class LocaleMiddleware {
   async handle(ctx: HttpContext, next: NextFn) {
-    const supported: SupportedLocale[] = ['en', 'id']
     const acceptHeader = ctx.request.header('accept-language')
     const queryLang = ctx.request.qs().lang as string | undefined
 
     let resolved: SupportedLocale | null = null
 
-    if (queryLang && supported.includes(queryLang as SupportedLocale)) {
+    if (queryLang && SUPPORTED_LOCALES.includes(queryLang as SupportedLocale)) {
       resolved = queryLang as SupportedLocale
     } else if (acceptHeader) {
       const normalized = acceptHeader.toLowerCase()
@@ -37,7 +36,7 @@ export default class LocaleMiddleware {
       resolved = ctx.auth.user.preferredLanguage
     }
 
-    const locale: SupportedLocale = resolved ?? 'en'
+    const locale: SupportedLocale = resolved ?? 'id'
     ctx.locale = locale
     ctx.i18n = i18nManager.locale(locale)
 

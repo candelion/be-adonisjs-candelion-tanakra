@@ -2,16 +2,13 @@ import { DateTime } from 'luxon'
 import { BaseModel, belongsTo, column } from '@adonisjs/lucid/orm'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
 import User from '#models/user'
-import type { BilingualText, NotificationType } from '../types/vexora.js'
+import type { BilingualText, NotificationType } from '../types/tanakra.js'
 
 export default class Notification extends BaseModel {
   static table = 'notifications'
 
   @column({ isPrimary: true })
   declare id: string
-
-  @column()
-  declare companyId: string
 
   @column()
   declare userId: string
