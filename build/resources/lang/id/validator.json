@@ -1,0 +1,26 @@
+{
+  "shared": {
+    "fields": {
+      "email": "email",
+      "password": "kata sandi",
+      "full_name": "nama lengkap",
+      "title": "judul",
+      "explanation": "pembahasan jawaban",
+      "exp_reward": "bobot EXP"
+    },
+    "messages": {
+      "required": "Kolom {field} wajib diisi.",
+      "string": "Kolom {field} harus berupa teks yang valid.",
+      "email": "Kolom {field} harus berupa alamat email yang valid.",
+      "minLength": "Kolom {field} minimal harus terdiri dari {min} karakter.",
+      "maxLength": "Kolom {field} tidak boleh melebihi {max} karakter.",
+      "number": "Kolom {field} harus berupa angka.",
+      "min": "Kolom {field} minimal bernilai {min}.",
+      "max": "Kolom {field} maksimal bernilai {max}.",
+      "boolean": "Kolom {field} harus bernilai benar atau salah.",
+      "enum": "Nilai {field} yang dipilih tidak valid.",
+      "uuid": "Kolom {field} harus berupa UUID yang valid.",
+      "array": "Kolom {field} harus berupa daftar (array)."
+    }
+  }
+}

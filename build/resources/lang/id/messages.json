@@ -1,0 +1,108 @@
+{
+  "auth": {
+    "invalid_credentials": "Email atau kata sandi tidak valid.",
+    "account_inactive": "Akun Anda sedang dinonaktifkan. Silakan hubungi Admin Perusahaan Anda.",
+    "company_suspended": "Langganan perusahaan Anda sedang ditangguhkan. Silakan perpanjang paket untuk melanjutkan.",
+    "logged_out": "Berhasil keluar dari sesi.",
+    "language_updated": "Bahasa pilihan berhasil diubah ke Bahasa Indonesia.",
+    "registered": "Akun pembelajar berhasil didaftarkan. Selamat datang di VEXORA!",
+    "registration_disabled": "Pendaftaran mandiri pembelajar sedang dinonaktifkan oleh Admin Perusahaan Anda.",
+    "email_already_registered": "Alamat email ini sudah terdaftar. Silakan langsung masuk (login).",
+    "company_not_found": "Workspace perusahaan yang dipilih tidak ditemukan atau tidak aktif.",
+    "seat_limit_reached": "Jumlah pengguna perusahaan sudah mencapai batas paket. Silakan hubungi Admin Perusahaan.",
+    "too_many_requests": "Terlalu banyak permintaan. Silakan tunggu {retryAfter} detik sebelum mencoba lagi.",
+    "self_modification_forbidden": "Anda tidak dapat menonaktifkan atau menurunkan peran akun administrator Anda sendiri."
+  },
+  "tenant": {
+    "required": "Konteks perusahaan (tenant) diperlukan untuk mengakses endpoint ini.",
+    "forbidden": "Akses ditolak: data tidak berada dalam perusahaan Anda.",
+    "role_forbidden": "Anda tidak memiliki izin peran (role) untuk melakukan tindakan ini.",
+    "not_found": "Data yang diminta tidak ditemukan."
+  },
+  "quota": {
+    "video_exceeded": "Kuota durasi video Cloudflare Stream perusahaan Anda telah habis ({usedMinutes} / {maxMinutes} menit). Silakan minta Admin Perusahaan untuk upgrade paket.",
+    "storage_exceeded": "Kuota penyimpanan Cloudflare R2 perusahaan Anda telah habis ({usedGb} / {maxGb} GB). Silakan minta Admin Perusahaan untuk upgrade paket.",
+    "subscription_upgraded": "Paket langganan berhasil di-upgrade ke {planName}. Kuota baru telah aktif.",
+    "invoice_created": "Invoice Xendit dibuat untuk {planName}. Selesaikan pembayaran untuk mengaktifkan kuota baru.",
+    "payment_gateway_not_configured": "Gateway pembayaran (Xendit) belum dikonfigurasi untuk mode produksi.",
+    "payment_gateway_error": "Gagal membuat invoice pembayaran di Xendit. Silakan coba beberapa saat lagi."
+  },
+  "course": {
+    "published_auto": "Course langsung dipublikasikan sesuai pengaturan auto-publish perusahaan.",
+    "submitted_for_review": "Course telah dikirim ke Kurator untuk proses tinjauan kualitas.",
+    "approved": "Course disetujui dan resmi dipublikasikan kepada seluruh learner perusahaan.",
+    "rejected": "Course dikembalikan ke Creator beserta catatan revisi.",
+    "not_published": "Course ini belum berstatus dipublikasikan.",
+    "invalid_status": "Tindakan ini tidak diizinkan untuk status course saat ini.",
+    "enrolled": "Berhasil mendaftar pada course.",
+    "enrollment_required": "Anda harus mendaftar pada course yang telah dipublikasikan sebelum mengakses materi atau kuis.",
+    "video_deleted": "Video berhasil dihapus dan kuota menit serta jumlah video perusahaan telah disesuaikan.",
+    "pdf_deleted": "File PDF berhasil dihapus dan kuota storage serta jumlah file perusahaan telah disesuaikan.",
+    "youtube_attached": "Link YouTube berhasil disimpan (tidak mengurangi kuota menit video perusahaan).",
+    "chapter_deleted": "Bab beserta seluruh video & file sub-bab terkait berhasil dihapus dan kuota telah dikembalikan.",
+    "lesson_deleted": "Sub-bab beserta seluruh media Cloudflare terkait berhasil dihapus.",
+    "course_deleted": "Course beserta seluruh video Cloudflare Stream & file R2 terkait berhasil dihapus."
+  },
+  "media": {
+    "cloudflare_delete_failed": "Gagal menghapus video dari storage Cloudflare Stream. Silakan coba lagi.",
+    "no_video_attached": "Sub-bab ini tidak memiliki video yang terpasang.",
+    "no_pdf_attached": "Sub-bab ini tidak memiliki file PDF yang terpasang.",
+    "reel_duration_exceeded": "Durasi Video Short Reels maksimal {maxMinutes} menit ({maxSeconds} detik). Silakan potong video Anda atau pilih upload Video Biasa.",
+    "invalid_youtube_url": "Link YouTube tidak valid. Gunakan link youtube.com/watch, youtu.be, atau youtube.com/shorts yang benar.",
+    "invalid_pdf_file": "File PDF tidak valid. Unggah dokumen PDF asli dengan ukuran maksimal 50 MB."
+  },
+  "quiz": {
+    "already_attempted": "Anda sudah memulai atau menyelesaikan kuis ini. Setiap kuis sub-bab hanya mengizinkan 1 kali kesempatan seumur hidup.",
+    "already_submitted": "Percobaan kuis ini sudah dikunci secara permanen.",
+    "not_started": "Anda harus memulai sesi kuis terlebih dahulu sebelum mengirimkan jawaban.",
+    "time_expired": "Batas waktu pengerjaan kuis telah berakhir. Pengumpulan terlambat ditolak.",
+    "no_questions": "Kuis ini belum memiliki daftar soal.",
+    "submitted": "Kuis berhasil dikumpulkan. Simak skor dan pembahasan soal di bawah ini.",
+    "invalid_correct_option": "Kunci jawaban setiap soal harus sesuai dengan salah satu pilihan jawaban yang tersedia.",
+    "locked_has_attempts": "Kuis ini sudah dikerjakan oleh learner sehingga soal tidak dapat ditimpa agar riwayat nilai tetap terjaga."
+  },
+  "certificate": {
+    "not_enabled": "Course ini tidak menerbitkan E-Certificate.",
+    "not_eligible_lessons": "Selesaikan 100% seluruh materi video dan PDF sebelum mengklaim E-Certificate.",
+    "not_eligible_quizzes": "Selesaikan seluruh kuis sub-bab yang tersedia sebelum mengklaim E-Certificate.",
+    "not_eligible_grade": "Rata-rata nilai kuis Anda ({average}%) masih di bawah batas kelulusan ({passingGrade}%).",
+    "issued": "E-Certificate berhasil diterbitkan dan disimpan.",
+    "verified": "Keaslian sertifikat terverifikasi.",
+    "pdf": {
+      "eyebrow": "SERTIFIKAT KELULUSAN",
+      "subtitle": "VEXORA — Map Your Growth, Elevate Your Team",
+      "presented_to": "Sertifikat ini dengan bangga diberikan kepada",
+      "for_completing": "atas keberhasilan menyelesaikan kursus pembelajaran korporat",
+      "average_score": "Rata-rata Nilai Kuis: {score}%",
+      "issued_on": "Diterbitkan pada {date}",
+      "verification_code": "Kode Verifikasi: {code}",
+      "scan_to_verify": "Pindai QR untuk verifikasi keaslian"
+    }
+  },
+  "feed": {
+    "level_up_learner": {
+      "title": "{userName} naik ke Learner Level {levelNumber}: {levelName}!",
+      "body": "Selamat kepada {userName} yang berhasil mencapai {levelName} dengan total {totalExp} Learner EXP!"
+    },
+    "level_up_creator": {
+      "title": "{userName} naik ke Creator Level {levelNumber}: {levelName}!",
+      "body": "Luar biasa! {userName} terus menginspirasi tim dan mencapai {levelName} ({totalExp} Creator EXP)!"
+    },
+    "course_completed": {
+      "title": "{userName} menyelesaikan course \"{courseTitle}\"!",
+      "body": "{userName} menuntaskan 100% seluruh materi pada \"{courseTitle}\" dan meraih {earnedExp} EXP."
+    },
+    "certificate_earned": {
+      "title": "{userName} meraih E-Certificate untuk \"{courseTitle}\"!",
+      "body": "{userName} lulus dengan rata-rata nilai kuis {averageScore}% dan memperoleh E-Certificate terverifikasi."
+    },
+    "quiz_rank_one": {
+      "title": "{userName} meraih Peringkat #1 pada kuis \"{quizTitle}\"!",
+      "body": "{userName} memuncaki papan peringkat kuis dengan skor {score}% ({earnedExp} EXP) dalam {durationSeconds} detik!"
+    },
+    "course_published": {
+      "title": "Course Baru Rilis: \"{courseTitle}\"",
+      "body": "{userName} baru saja merilis course \"{courseTitle}\". Ayo mulai belajar sekarang!"
+    }
+  }
+}

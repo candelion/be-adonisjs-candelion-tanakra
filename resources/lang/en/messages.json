@@ -1,0 +1,108 @@
+{
+  "auth": {
+    "invalid_credentials": "Invalid email or password.",
+    "account_inactive": "Your account is currently deactivated. Please contact your company administrator.",
+    "company_suspended": "Your company subscription is suspended. Please renew your plan to continue.",
+    "logged_out": "Successfully logged out.",
+    "language_updated": "Preferred language updated to English.",
+    "registered": "Learner account registered successfully. Welcome to VEXORA!",
+    "registration_disabled": "Learner self-registration is currently disabled by your Company Administrator.",
+    "email_already_registered": "This email address is already registered. Please sign in instead.",
+    "company_not_found": "Selected company workspace was not found or is inactive.",
+    "seat_limit_reached": "This company has reached its maximum user seat limit. Please contact your Company Admin.",
+    "too_many_requests": "Too many requests. Please wait {retryAfter} seconds before trying again.",
+    "self_modification_forbidden": "You cannot deactivate or demote your own administrator account."
+  },
+  "tenant": {
+    "required": "Tenant company context is required for this endpoint.",
+    "forbidden": "Access denied: resource does not belong to your company.",
+    "role_forbidden": "You do not have the required role permission to perform this action.",
+    "not_found": "The requested resource was not found."
+  },
+  "quota": {
+    "video_exceeded": "Your company has reached its Cloudflare Stream video duration quota ({usedMinutes} / {maxMinutes} minutes). Please ask your Company Admin to upgrade the subscription plan.",
+    "storage_exceeded": "Your company has reached its Cloudflare R2 storage quota ({usedGb} / {maxGb} GB). Please ask your Company Admin to upgrade the subscription plan.",
+    "subscription_upgraded": "Subscription plan upgraded to {planName}. New quotas are now active.",
+    "invoice_created": "Xendit invoice created for {planName}. Complete payment to activate your new quotas.",
+    "payment_gateway_not_configured": "Payment gateway (Xendit) is not configured for production billing.",
+    "payment_gateway_error": "Unable to create payment invoice with Xendit. Please try again shortly."
+  },
+  "course": {
+    "published_auto": "Course published immediately based on company auto-publish settings.",
+    "submitted_for_review": "Course submitted to Curators for quality review.",
+    "approved": "Course approved and published to company learners.",
+    "rejected": "Course returned to Creator with revision notes.",
+    "not_published": "This course is not currently published.",
+    "invalid_status": "This action is not allowed for the course's current status.",
+    "enrolled": "Successfully enrolled in the course.",
+    "enrollment_required": "You must enroll in this published course before accessing its lessons or quizzes.",
+    "video_deleted": "Video deleted and company video quota/count adjusted.",
+    "pdf_deleted": "PDF file deleted and company storage quota/file count adjusted.",
+    "youtube_attached": "YouTube video link attached (0 video quota minutes used).",
+    "chapter_deleted": "Chapter and all associated lesson videos & files deleted and quotas refunded.",
+    "lesson_deleted": "Lesson and its associated Cloudflare media assets deleted successfully.",
+    "course_deleted": "Course and all associated Cloudflare Stream videos & R2 files deleted successfully."
+  },
+  "media": {
+    "cloudflare_delete_failed": "Failed to delete video from Cloudflare Stream storage. Please try again.",
+    "no_video_attached": "This lesson does not have a video attached.",
+    "no_pdf_attached": "This lesson does not have a PDF file attached.",
+    "reel_duration_exceeded": "Short Reels cannot exceed {maxMinutes} minutes ({maxSeconds} seconds). Please trim your video or upload as a regular video.",
+    "invalid_youtube_url": "Invalid YouTube URL. Please provide a valid youtube.com/watch, youtu.be, or youtube.com/shorts link.",
+    "invalid_pdf_file": "Invalid PDF file. Upload an authentic PDF document up to 50 MB."
+  },
+  "quiz": {
+    "already_attempted": "You have already started or completed this quiz. Each sub-chapter quiz allows strictly 1 attempt.",
+    "already_submitted": "This quiz attempt has already been permanently submitted.",
+    "not_started": "You must start a quiz attempt before submitting answers.",
+    "time_expired": "Quiz time limit has expired. Late submissions are rejected.",
+    "no_questions": "This quiz has no questions configured yet.",
+    "submitted": "Quiz submitted successfully. Review your score and explanations below.",
+    "invalid_correct_option": "Each question's correct option key must match one of its provided answer options.",
+    "locked_has_attempts": "This quiz already has learner submissions and cannot be overwritten to preserve grading history."
+  },
+  "certificate": {
+    "not_enabled": "This course does not issue an E-Certificate.",
+    "not_eligible_lessons": "Complete 100% of all video and PDF lessons before claiming your E-Certificate.",
+    "not_eligible_quizzes": "Complete all required sub-chapter quizzes before claiming your E-Certificate.",
+    "not_eligible_grade": "Your average quiz score ({average}%) is below the required passing grade ({passingGrade}%).",
+    "issued": "E-Certificate generated and saved successfully.",
+    "verified": "Certificate authenticity verified.",
+    "pdf": {
+      "eyebrow": "CERTIFICATE OF ACHIEVEMENT",
+      "subtitle": "VEXORA — Map Your Growth, Elevate Your Team",
+      "presented_to": "This certificate is proudly presented to",
+      "for_completing": "for successfully completing the corporate learning course",
+      "average_score": "Final Quiz Average: {score}%",
+      "issued_on": "Issued on {date}",
+      "verification_code": "Verification ID: {code}",
+      "scan_to_verify": "Scan QR to verify authenticity"
+    }
+  },
+  "feed": {
+    "level_up_learner": {
+      "title": "{userName} reached Learner Level {levelNumber}: {levelName}!",
+      "body": "Congratulations to {userName} for unlocking {levelName} with {totalExp} Learner EXP!"
+    },
+    "level_up_creator": {
+      "title": "{userName} reached Creator Level {levelNumber}: {levelName}!",
+      "body": "Bravo to {userName} for elevating the team and reaching {levelName} ({totalExp} Creator EXP)!"
+    },
+    "course_completed": {
+      "title": "{userName} completed \"{courseTitle}\"!",
+      "body": "{userName} finished 100% of all lessons in \"{courseTitle}\" and earned {earnedExp} EXP."
+    },
+    "certificate_earned": {
+      "title": "{userName} earned an E-Certificate for \"{courseTitle}\"!",
+      "body": "{userName} graduated with a {averageScore}% quiz average and unlocked a verified E-Certificate."
+    },
+    "quiz_rank_one": {
+      "title": "{userName} claimed #1 on \"{quizTitle}\"!",
+      "body": "{userName} topped the quiz leaderboard with {score}% ({earnedExp} EXP) in {durationSeconds}s!"
+    },
+    "course_published": {
+      "title": "New Course Published: \"{courseTitle}\"",
+      "body": "{userName} just published a brand-new course \"{courseTitle}\". Start learning today!"
+    }
+  }
+}

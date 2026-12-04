@@ -1,0 +1,26 @@
+{
+  "shared": {
+    "fields": {
+      "email": "email",
+      "password": "password",
+      "full_name": "full name",
+      "title": "title",
+      "explanation": "answer explanation",
+      "exp_reward": "EXP reward"
+    },
+    "messages": {
+      "required": "The {field} field is required.",
+      "string": "The {field} field must be a valid string.",
+      "email": "The {field} field must be a valid email address.",
+      "minLength": "The {field} field must have at least {min} characters.",
+      "maxLength": "The {field} field must not exceed {max} characters.",
+      "number": "The {field} field must be a number.",
+      "min": "The {field} field must be at least {min}.",
+      "max": "The {field} field must not exceed {max}.",
+      "boolean": "The {field} field must be true or false.",
+      "enum": "The selected {field} value is invalid.",
+      "uuid": "The {field} field must be a valid UUID.",
+      "array": "The {field} field must be an array."
+    }
+  }
+}

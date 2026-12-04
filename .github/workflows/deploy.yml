@@ -1,0 +1,159 @@
+name: Deploy AdonisJS Backend to VPS (Vexora)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-be-vexora-vps
+      cancel-in-progress: true
+    steps:
+      - name: SSH and Run Deploy Steps
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USERNAME }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          port: ${{ secrets.VPS_PORT }}
+          envs: GITHUB_TOKEN
+          script: |
+            set -e
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+            source ~/.bashrc || true
+
+            echo "🔍 [1/8] Menentukan direktori project..."
+            APP_DIR="/root/be-adonisjs-candelion-vexora"
+
+            if [ -d "$APP_DIR/.git" ]; then
+              echo "Direktori sudah ada: $APP_DIR"
+            else
+              echo "Clone repositori ke $APP_DIR ..."
+              cd /root
+              git clone https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git be-adonisjs-candelion-vexora
+            fi
+
+            echo "Target APP_DIR: $APP_DIR"
+            cd "$APP_DIR"
+
+            echo "📥 [2/8] Menarik perubahan terbaru dari git..."
+            git remote set-url origin https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git
+            git fetch origin
+            git reset --hard origin/main
+            git remote set-url origin https://github.com/${{ github.repository }}.git
+
+            echo "⚙️ [3/8] Konfigurasi environment & deteksi port (mulai 3342)..."
+            if [ -f .env ] && grep -q '^PORT=' .env; then
+              # Reuse the port from the previous deploy so .env & Nginx stay stable
+              TARGET_PORT=$(grep '^PORT=' .env | cut -d= -f2 | tr -d ' ')
+              echo "Port existing dipertahankan: ${TARGET_PORT}"
+            else
+              # Port 3340/3341 dipakai app lain; Vexora mulai dari 3342 lalu naik jika terisi
+              TARGET_PORT=3342
+              while ss -tuln 2>/dev/null | grep -q ":${TARGET_PORT} " || netstat -tuln 2>/dev/null | grep -q ":${TARGET_PORT} " || lsof -i :${TARGET_PORT} >/dev/null 2>&1; do
+                TARGET_PORT=$((TARGET_PORT + 1))
+              done
+              echo "Port kosong terpilih untuk Vexora: ${TARGET_PORT}"
+            fi
+
+            # Pertama kali deploy: tulis .env lengkap (diambil dari .env local be-vexora).
+            # Deploy berikutnya: .env di VPS dipertahankan, hanya PORT yang disinkronkan.
+            if [ ! -f .env ]; then
+              cat > .env <<ENVFILE
+            PORT=${TARGET_PORT}
+            HOST=0.0.0.0
+            NODE_ENV=production
+            APP_KEY=<DIRAHASIAKAN-DARI-SEJARAH>
+            APP_URL=https://hiwayapi.com/api-vexora
+            FRONTEND_URL=https://vexora.candelion.co.id
+            LOG_LEVEL=info
+            TZ=Asia/Jakarta
+
+            # Session
+            SESSION_DRIVER=cookie
+
+            # Database (PostgreSQL) — instance bersama di VPS
+            DB_HOST=127.0.0.1
+            DB_PORT=5432
+            DB_USER=postgres
+            DB_PASSWORD=<DIRAHASIAKAN-DARI-SEJARAH>
+            DB_DATABASE=candelion_vexora
+
+            # Redis (Leaderboards, Quiz Lock, BullMQ, SSE Pub/Sub)
+            REDIS_HOST=127.0.0.1
+            REDIS_PORT=6379
+            REDIS_PASSWORD=
+            REDIS_DB=0
+
+            # Storage (Cloudflare R2 via S3-compatible driver)
+            DRIVE_DISK=s3
+            S3_KEY=<DIRAHASIAKAN-DARI-SEJARAH>
+            S3_SECRET=<DIRAHASIAKAN-DARI-SEJARAH>
+            S3_BUCKET=storage-hiwaya
+            S3_REGION=auto
+            S3_ENDPOINT=https://f161912f373eb48faa905be6cf186158.r2.cloudflarestorage.com
+            STORAGE_BASE_URL=https://storage-hiwaya.com/
+            HASH_DRIVER=bcrypt
+
+            # CORS — origin browser yang diizinkan memanggil API
+            CORS_ORIGIN=https://vexora.candelion.co.id,http://localhost:3000
+            ENVFILE
+              echo ".env ditulis untuk pertama kali."
+            else
+              sed -i "s/^PORT=.*/PORT=${TARGET_PORT}/" .env
+              echo ".env existing dipertahankan (PORT disinkronkan)."
+            fi
+
+            echo "🐘 [4/8] Memeriksa database PostgreSQL..."
+            DB_USER=$(grep '^DB_USER=' .env | cut -d= -f2 | tr -d ' "')
+            DB_PASS=$(grep '^DB_PASSWORD=' .env | cut -d= -f2- | tr -d ' "')
+            DB_PORT=$(grep '^DB_PORT=' .env | cut -d= -f2 | tr -d ' "')
+            DB_NAME=$(grep '^DB_DATABASE=' .env | cut -d= -f2 | tr -d ' "')
+            echo "DB: ${DB_NAME} @ ${DB_HOST:-127.0.0.1}:${DB_PORT} (user ${DB_USER})"
+            PGPASSWORD="$DB_PASS" psql -h "${DB_HOST:-127.0.0.1}" -p "$DB_PORT" -U "$DB_USER" -tc "SELECT 1 FROM pg_database WHERE datname = '${DB_NAME}'" 2>/dev/null | grep -q 1 || \
+              PGPASSWORD="$DB_PASS" psql -h "${DB_HOST:-127.0.0.1}" -p "$DB_PORT" -U "$DB_USER" -c "CREATE DATABASE ${DB_NAME};" 2>/dev/null || echo "Catatan: database mungkin sudah ada."
+
+            echo "⚠️ Redis check:"
+            redis-cli -h 127.0.0.1 ping 2>/dev/null || echo "  ⚠️ Redis tidak merespon di 127.0.0.1:6379 — fitur leaderboard/quiz-lock/SSE tidak akan jalan!"
+
+            echo "📦 [5/8] Build project AdonisJS..."
+            npm install
+            node ace build --ignore-ts-errors
+
+            cp .env build/.env
+            sed -i 's/^NODE_ENV=.*/NODE_ENV=production/' build/.env
+
+            cd build
+            npm install --omit=dev
+
+            echo "🔄 [6/8] Menjalankan migrasi & seeder database..."
+            node bin/console.js migration:run --force || echo "Catatan migrasi."
+            node bin/console.js db:seed 2>/dev/null || echo "Catatan seeder (kemungkinan sudah pernah dijalankan)."
+
+            mkdir -p tmp
+            chmod -R 777 tmp
+
+            echo "🌐 [7/8] Menjalankan service PM2 'be-vexora' di port ${TARGET_PORT}..."
+            pm2 delete be-vexora 2>/dev/null || true
+            pm2 start bin/server.js --name "be-vexora" --time
+            pm2 save
+
+            cd "$APP_DIR"
+            echo "🌐 [8/8] Memperbarui reverse proxy Nginx untuk /api-vexora..."
+            TARGET_PORT="$TARGET_PORT" python3 scripts/setup_nginx_vexora.py
+            nginx -t && systemctl reload nginx && echo "✅ Nginx reloaded successfully!" || echo "⚠️ Gagal reload Nginx."
+
+            sleep 2 || true
+            echo "=== LOCAL TEST VEXORA RESPONSE ==="
+            curl -s "http://127.0.0.1:${TARGET_PORT}/" || (echo "Local curl failed! Cek log PM2:" && pm2 logs be-vexora --lines 20 --nostream)
+
+            echo "=== PUBLIC TEST ENDPOINT ==="
+            curl -s "https://hiwayapi.com/api-vexora" || echo "Public curl failed"
+
+            echo "🚀 Deployment Vexora selesai!"

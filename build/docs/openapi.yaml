@@ -1,0 +1,1287 @@
+openapi: 3.0.3
+info:
+  title: VEXORA B2B Multi-Tenant Gamified Social LMS API
+  version: 1.0.0
+  description: |
+    **VEXORA — "Map Your Growth, Elevate Your Team"**
+
+    Production-grade REST API contract powered by **AdonisJS 7**, designed for 100% parity between
+    the Next.js Web App and the **Flutter Mobile App** (Dart / Dio / OpenAPI Generator / Freezed).
+
+    ### Cross-Cutting Contracts for Flutter Clients
+    1. **Authentication:** AdonisJS Opaque Access Tokens passed via `Authorization: Bearer <token>`.
+    2. **Multi-Language (`en` | `id`):** Send `Accept-Language: en` or `Accept-Language: id` on every request.
+       All VineJS validation messages, domain errors, auto-generated Social Feed cards, dynamic level names,
+       knowledge category labels, and E-Certificate PDFs localize automatically.
+    3. **Absolute Multi-Tenant Isolation:** Tenant `company_id` is resolved strictly from the authenticated
+       user's database record (never trusted from client body). Optional `X-Company-Id` assertion header is validated.
+    4. **Hard Quota Enforcement:** Upload endpoints return `402 Payment Required` (`E_VIDEO_QUOTA_EXCEEDED` /
+       `E_STORAGE_QUOTA_EXCEEDED`) when company video minutes or R2 storage GB are exhausted.
+
+servers:
+  - url: http://localhost:3333/api/v1
+    description: Local Development AdonisJS 7 API
+  - url: https://api.vexora.app/api/v1
+    description: Production API
+
+security:
+  - BearerAuth: []
+
+tags:
+  - name: Auth & Localization
+  - name: Courses & Learning Player
+  - name: Quizzes (Strict 1x Attempt)
+  - name: Social Recognition Feed
+  - name: Leaderboards
+  - name: Public Profile & Behavior Matrix
+  - name: E-Certificates
+  - name: Creator Studio
+  - name: Curator Quality Control
+  - name: Company Admin Console
+  - name: Webhooks
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: OpaqueToken
+      description: AdonisJS 7 Opaque Access Token (`vxr_...`) returned by `POST /auth/login`.
+
+  parameters:
+    AcceptLanguageHeader:
+      name: Accept-Language
+      in: header
+      required: false
+      description: Active user locale (`en` or `id`) for localized API responses & validation messages.
+      schema:
+        type: string
+        enum: [en, id]
+        default: en
+    CompanyIdHeader:
+      name: X-Company-Id
+      in: header
+      required: false
+      description: Optional tenant assertion header verified against the authenticated user's `company_id`.
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    Locale:
+      type: string
+      enum: [en, id]
+
+    UserRole:
+      type: string
+      enum: [platform_super_admin, company_admin, curator, creator, learner]
+
+    ReactionType:
+      type: string
+      enum: [like, celebrate, insightful, fire]
+
+    ErrorResponse:
+      type: object
+      required: [success, error]
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          required: [code, message, locale]
+          properties:
+            code:
+              type: string
+              example: E_QUIZ_ALREADY_ATTEMPTED
+            message:
+              type: string
+              example: Anda sudah memulai atau menyelesaikan kuis ini. Setiap kuis sub-bab hanya mengizinkan 1 kali kesempatan seumur hidup.
+            locale:
+              $ref: '#/components/schemas/Locale'
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        deviceName:
+          type: string
+          example: flutter_ios_18
+
+    GamificationLevelDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        levelNumber:
+          type: integer
+          example: 6
+        name:
+          type: string
+          example: Strategist
+        nameEn:
+          type: string
+        nameId:
+          type: string
+        badgeColor:
+          type: string
+          example: '#4F46E5'
+        badgeR2Key:
+          type: string
+          nullable: true
+
+    UserSummaryDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        companyId:
+          type: string
+          format: uuid
+          nullable: true
+        role:
+          $ref: '#/components/schemas/UserRole'
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        preferredLanguage:
+          $ref: '#/components/schemas/Locale'
+        avatarR2Key:
+          type: string
+          nullable: true
+        jobTitle:
+          type: string
+          nullable: true
+        department:
+          type: string
+          nullable: true
+        learnerExp:
+          type: integer
+        creatorExp:
+          type: integer
+        learnerLevel:
+          $ref: '#/components/schemas/GamificationLevelDTO'
+        creatorLevel:
+          $ref: '#/components/schemas/GamificationLevelDTO'
+
+    LoginResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            tokenType:
+              type: string
+              example: Bearer
+            accessToken:
+              type: string
+              example: vxr_OAT_token_secret_here
+            expiresAt:
+              type: string
+              format: date-time
+              nullable: true
+            user:
+              $ref: '#/components/schemas/UserSummaryDTO'
+
+    KnowledgeCategoryDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        nameEn:
+          type: string
+        nameId:
+          type: string
+        colorHex:
+          type: string
+          example: '#4F46E5'
+
+    CourseCatalogItemDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+        thumbnailUrl:
+          type: string
+          nullable: true
+        hasCertificate:
+          type: boolean
+        passingGrade:
+          type: integer
+        totalLessonsCount:
+          type: integer
+        totalDurationSeconds:
+          type: integer
+        enrolledCount:
+          type: integer
+        knowledgeCategories:
+          type: array
+          items:
+            $ref: '#/components/schemas/KnowledgeCategoryDTO'
+
+    SignedVideoPlaybackDTO:
+      type: object
+      properties:
+        streamVideoUid:
+          type: string
+        token:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        hlsUrl:
+          type: string
+          format: uri
+          description: Adaptive HLS `.m3u8` URL ready for Flutter `video_player` / `better_player` / `chewie`.
+        iframeUrl:
+          type: string
+          format: uri
+        durationSeconds:
+          type: integer
+        resumeAtSecond:
+          type: integer
+
+    VideoHeartbeatRequest:
+      type: object
+      required: [currentSecond, segmentStartSecond, segmentEndSecond]
+      properties:
+        currentSecond:
+          type: integer
+          minimum: 0
+        segmentStartSecond:
+          type: integer
+          minimum: 0
+        segmentEndSecond:
+          type: integer
+          minimum: 0
+
+    PdfProgressRequest:
+      type: object
+      required: [pageNumber]
+      properties:
+        pageNumber:
+          type: integer
+          minimum: 1
+
+    QuizOptionDTO:
+      type: object
+      required: [key, text]
+      properties:
+        key:
+          type: string
+          example: A
+        text:
+          type: string
+
+    QuizStartResponseDTO:
+      type: object
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        quizId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        passingScore:
+          type: integer
+        timeLimitSeconds:
+          type: integer
+          nullable: true
+        startedAt:
+          type: string
+          format: date-time
+        questions:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              orderIndex:
+                type: integer
+              questionText:
+                type: string
+              options:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuizOptionDTO'
+              expReward:
+                type: integer
+
+    QuizSubmitRequest:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: array
+          items:
+            type: object
+            required: [questionId, selectedOptionKey]
+            properties:
+              questionId:
+                type: string
+                format: uuid
+              selectedOptionKey:
+                type: string
+                nullable: true
+
+    QuizResultWithExplanationsDTO:
+      type: object
+      properties:
+        attemptId:
+          type: string
+          format: uuid
+        quizId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [submitted]
+        scorePercentage:
+          type: number
+          format: float
+        correctCount:
+          type: integer
+        totalQuestions:
+          type: integer
+        earnedExp:
+          type: integer
+        isPassed:
+          type: boolean
+        durationSeconds:
+          type: integer
+        leaderboardRank:
+          type: integer
+        submittedAt:
+          type: string
+          format: date-time
+        questions:
+          type: array
+          items:
+            type: object
+            properties:
+              questionId:
+                type: string
+                format: uuid
+              questionText:
+                type: string
+              options:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuizOptionDTO'
+              selectedOptionKey:
+                type: string
+                nullable: true
+              correctOptionKey:
+                type: string
+              isCorrect:
+                type: boolean
+              earnedExp:
+                type: integer
+              explanation:
+                type: string
+                description: Mandatory Creator explanation rendered immediately upon quiz submission.
+
+    FeedPostDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        postType:
+          type: string
+          enum:
+            - level_up_learner
+            - level_up_creator
+            - course_completed
+            - certificate_earned
+            - quiz_rank_one
+            - course_published
+        title:
+          type: string
+          description: Localized title resolved from `Accept-Language`.
+        body:
+          type: string
+          description: Localized body resolved from `Accept-Language`.
+        reactionsCount:
+          type: integer
+        commentsCount:
+          type: integer
+        reactionBreakdown:
+          type: object
+          properties:
+            like: { type: integer }
+            celebrate: { type: integer }
+            insightful: { type: integer }
+            fire: { type: integer }
+        myReaction:
+          $ref: '#/components/schemas/ReactionType'
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    BehaviorMatrixAxisDTO:
+      type: object
+      properties:
+        categoryId:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        categoryName:
+          type: string
+        colorHex:
+          type: string
+        activityPoints:
+          type: integer
+        lessonsCompletedCount:
+          type: integer
+        quizzesCompletedCount:
+          type: integer
+        coursesCompletedCount:
+          type: integer
+
+    CertificateDTO:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        certificateNumber:
+          type: string
+          example: VEX-2026-9A4C2E
+        verificationCode:
+          type: string
+          format: uuid
+        courseTitle:
+          type: string
+        finalQuizAverage:
+          type: number
+        issuedLanguage:
+          $ref: '#/components/schemas/Locale'
+        issuedAt:
+          type: string
+          format: date-time
+        pdfUrl:
+          type: string
+          format: uri
+
+    QuotaMetricsDTO:
+      type: object
+      properties:
+        video:
+          type: object
+          properties:
+            usedSeconds: { type: integer }
+            maxSeconds: { type: integer }
+            usedMinutes: { type: number }
+            maxMinutes: { type: number }
+            percentage: { type: number }
+            isExhausted: { type: boolean }
+        storage:
+          type: object
+          properties:
+            usedBytes: { type: integer }
+            maxBytes: { type: integer }
+            usedGb: { type: number }
+            maxGb: { type: number }
+            percentage: { type: number }
+            isExhausted: { type: boolean }
+
+paths:
+  /auth/registration-companies:
+    get:
+      tags: [Auth & Localization]
+      summary: List active company workspaces and their live `allowSelfRegistration` status
+      security: []
+      responses:
+        '200':
+          description: Active companies with self-registration toggle state
+
+  /auth/register:
+    post:
+      tags: [Auth & Localization]
+      summary: Self-register a new Learner account (blocked with 403 if Company Admin disabled registration)
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [companySlug, fullName, email, password]
+              properties:
+                companySlug: { type: string, example: candelion-digital }
+                fullName: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                jobTitle: { type: string, nullable: true }
+                department: { type: string, nullable: true }
+                preferredLanguage: { $ref: '#/components/schemas/Locale' }
+      responses:
+        '200':
+          description: Learner registered and authenticated with Bearer Opaque Token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '403':
+          description: Learner self-registration disabled by Company Admin (`E_REGISTRATION_DISABLED`)
+        '409':
+          description: Email already registered (`E_EMAIL_ALREADY_REGISTERED`)
+
+  /auth/login:
+    post:
+      tags: [Auth & Localization]
+      summary: Authenticate user and issue Opaque Bearer Token
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /auth/me:
+    get:
+      tags: [Auth & Localization]
+      summary: Get current authenticated user profile, EXP, levels & preferred language
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+      responses:
+        '200':
+          description: Current user state
+
+  /auth/language:
+    patch:
+      tags: [Auth & Localization]
+      summary: Persist user's preferred language (`en` | `id`) in PostgreSQL
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [preferredLanguage]
+              properties:
+                preferredLanguage:
+                  $ref: '#/components/schemas/Locale'
+      responses:
+        '200':
+          description: Preferred language updated
+
+  /auth/logout:
+    post:
+      tags: [Auth & Localization]
+      summary: Revoke current Opaque Bearer Token
+      responses:
+        '200':
+          description: Logged out
+
+  /courses:
+    get:
+      tags: [Courses & Learning Player]
+      summary: List published company courses filterable by Knowledge Category & search
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+        - $ref: '#/components/parameters/CompanyIdHeader'
+        - name: knowledgeCategoryId
+          in: query
+          schema:
+            type: string
+            format: uuid
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of published tenant courses
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/CourseCatalogItemDTO'
+
+  /courses/{courseId}:
+    get:
+      tags: [Courses & Learning Player]
+      summary: Get full course syllabus, enrollment progress, lesson milestones & quiz lock status
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+        - name: courseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Course player payload
+
+  /courses/{courseId}/enroll:
+    post:
+      tags: [Courses & Learning Player]
+      summary: Enroll authenticated learner in a published company course
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Enrollment confirmed
+
+  /lessons/{lessonId}/playback:
+    get:
+      tags: [Courses & Learning Player]
+      summary: Generate short-lived Cloudflare Stream Signed HLS Playback Token + resume timestamp
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Signed `.m3u8` playback URL and resume position
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    $ref: '#/components/schemas/SignedVideoPlaybackDTO'
+
+  /lessons/{lessonId}/progress/video:
+    post:
+      tags: [Courses & Learning Player]
+      summary: Submit anti-cheat video playback heartbeat (auto-completes at >= 90% unique watched seconds)
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VideoHeartbeatRequest'
+      responses:
+        '200':
+          description: Updated lesson progress and course enrollment metrics
+
+  /lessons/{lessonId}/progress/pdf:
+    post:
+      tags: [Courses & Learning Player]
+      summary: Record opened PDF page number (auto-completes when 100% unique pages are read)
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PdfProgressRequest'
+      responses:
+        '200':
+          description: Updated PDF milestone progress
+
+  /quizzes/{quizId}/start:
+    post:
+      tags: [Quizzes (Strict 1x Attempt)]
+      summary: Start & lock lifetime single quiz attempt (returns questions without answers/explanations)
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+        - name: quizId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Attempt started
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    $ref: '#/components/schemas/QuizStartResponseDTO'
+        '409':
+          description: Strictly blocked — learner has already attempted this quiz
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /quizzes/{quizId}/submit:
+    post:
+      tags: [Quizzes (Strict 1x Attempt)]
+      summary: Permanently submit quiz and receive score, EXP, rank & instant Creator explanations
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+        - name: quizId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuizSubmitRequest'
+      responses:
+        '200':
+          description: Graded attempt with full explanations
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  message: { type: string }
+                  data:
+                    $ref: '#/components/schemas/QuizResultWithExplanationsDTO'
+
+  /quizzes/{quizId}/review:
+    get:
+      tags: [Quizzes (Strict 1x Attempt)]
+      summary: Read-only review of previously submitted quiz answers & explanations
+      parameters:
+        - name: quizId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Submitted quiz review
+
+  /quizzes/{quizId}/leaderboard:
+    get:
+      tags: [Quizzes (Strict 1x Attempt)]
+      summary: Quiz-specific leaderboard (Highest EXP/Score, tie-breaker fastest duration_seconds ASC)
+      parameters:
+        - name: quizId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        '200':
+          description: Ordered quiz leaderboard
+
+  /feed:
+    get:
+      tags: [Social Recognition Feed]
+      summary: Paginated bilingual company achievement feed
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 15 }
+      responses:
+        '200':
+          description: Paginated feed posts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/FeedPostDTO'
+
+  /feed/{postId}/reactions:
+    post:
+      tags: [Social Recognition Feed]
+      summary: Toggle or switch multi-reaction emoticon (`like`, `celebrate`, `insightful`, `fire`)
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reactionType]
+              properties:
+                reactionType:
+                  $ref: '#/components/schemas/ReactionType'
+      responses:
+        '200':
+          description: Reaction updated
+
+  /feed/{postId}/comments:
+    get:
+      tags: [Social Recognition Feed]
+      summary: List comments on a feed post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Comments list
+    post:
+      tags: [Social Recognition Feed]
+      summary: Add a comment (or reply) to a feed post
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string }
+                parentCommentId: { type: string, format: uuid, nullable: true }
+      responses:
+        '200':
+          description: Comment added
+
+  /leaderboards/learners:
+    get:
+      tags: [Leaderboards]
+      summary: Global or Weekly Learner EXP Leaderboard (Redis Sorted Sets)
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+        - name: scope
+          in: query
+          schema:
+            type: string
+            enum: [global, weekly]
+            default: global
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        '200':
+          description: Ranked Learner leaderboard
+
+  /leaderboards/creators:
+    get:
+      tags: [Leaderboards]
+      summary: Top Creator EXP Leaderboard
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+        - name: limit
+          in: query
+          schema: { type: integer, default: 20 }
+      responses:
+        '200':
+          description: Ranked Creator leaderboard
+
+  /profiles/{userId}:
+    get:
+      tags: [Public Profile & Behavior Matrix]
+      summary: Company-scoped public profile with Dual-Track Badges, E-Certificates, Radar Behavior Matrix & Wall
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+        - name: userId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Complete public profile payload
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      profile:
+                        $ref: '#/components/schemas/UserSummaryDTO'
+                      behaviorMatrix:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/BehaviorMatrixAxisDTO'
+                      certificates:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/CertificateDTO'
+                      wall:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/FeedPostDTO'
+
+  /certificates:
+    get:
+      tags: [E-Certificates]
+      summary: List authenticated learner's earned E-Certificates
+      responses:
+        '200':
+          description: List of E-Certificates
+
+  /courses/{courseId}/certificate:
+    post:
+      tags: [E-Certificates]
+      summary: Generate or fetch Smart PDF E-Certificate with QR Verification Code on R2
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+        - name: courseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: E-Certificate issued
+        '422':
+          description: Learner has not completed 100% lessons or did not meet passing_grade
+
+  /public/certificates/verify/{verificationCode}:
+    get:
+      tags: [E-Certificates]
+      summary: Public QR code verification endpoint (no authentication required)
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+        - name: verificationCode
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Certificate verified
+
+  /creator/lessons/{lessonId}/video/direct-upload:
+    post:
+      tags: [Creator Studio]
+      summary: Request Cloudflare Stream Direct Creator Upload URL (enforces hard video quota & auto-deletes replaced video)
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+        - name: lessonId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Direct upload URL issued
+        '402':
+          description: Hard video quota exceeded (`E_VIDEO_QUOTA_EXCEEDED`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /creator/lessons/{lessonId}/video:
+    delete:
+      tags: [Creator Studio]
+      summary: Permanently delete a lesson's video from Cloudflare Stream storage and refund company video quota
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+        - name: lessonId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Video deleted from Cloudflare Stream and video seconds quota refunded
+        '502':
+          description: Cloudflare Stream remote deletion error
+
+  /creator/lessons/{lessonId}:
+    delete:
+      tags: [Creator Studio]
+      summary: Delete a lesson and automatically purge its Cloudflare Stream video & R2 PDF from Cloudflare storage
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+        - name: lessonId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Lesson and all attached Cloudflare media deleted
+
+  /creator/courses/{courseId}:
+    delete:
+      tags: [Creator Studio]
+      summary: Delete a course and cascade-delete ALL attached Cloudflare Stream videos & R2 PDFs from Cloudflare storage
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+        - name: courseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Course and all Cloudflare Stream videos deleted
+
+  /creator/lessons/{lessonId}/pdf:
+    post:
+      tags: [Creator Studio]
+      summary: Upload lesson PDF to Cloudflare R2 (enforces hard storage byte quota)
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                pdfTotalPages:
+                  type: integer
+      responses:
+        '200':
+          description: PDF uploaded to R2
+        '402':
+          description: Hard storage quota exceeded (`E_STORAGE_QUOTA_EXCEEDED`)
+
+  /creator/lessons/{lessonId}/quiz:
+    put:
+      tags: [Creator Studio]
+      summary: Upsert sub-chapter quiz (mandatory `explanation` and `expReward` per question)
+      parameters:
+        - name: lessonId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Quiz saved
+
+  /creator/courses/{courseId}/publish:
+    post:
+      tags: [Creator Studio]
+      summary: Publish immediately (`auto_publish_courses=true`) or send to Curator QC (`false`)
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Course published or moved to `pending_review`
+
+  /curator/queue:
+    get:
+      tags: [Curator Quality Control]
+      summary: List courses awaiting Curator Quality Control (`pending_review`)
+      responses:
+        '200':
+          description: Pending review queue
+
+  /curator/courses/{courseId}/review:
+    post:
+      tags: [Curator Quality Control]
+      summary: Approve (`published`) or Reject with per-lesson revision notes (`revision_needed`)
+      parameters:
+        - name: courseId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision:
+                  type: string
+                  enum: [approved, rejected_with_notes]
+                overallNotes:
+                  type: string
+                  nullable: true
+                lessonNotes:
+                  type: array
+                  items:
+                    type: object
+                    required: [chapterId, lessonId, note]
+                    properties:
+                      chapterId: { type: string, format: uuid }
+                      lessonId: { type: string, format: uuid }
+                      note: { type: string }
+      responses:
+        '200':
+          description: Curator review recorded
+
+  /admin/billing/quota:
+    get:
+      tags: [Company Admin Console]
+      summary: Real-time Video Minutes & R2 Storage GB Quota Meters, plans & invoice history
+      parameters:
+        - $ref: '#/components/parameters/AcceptLanguageHeader'
+      responses:
+        '200':
+          description: Billing & Quota dashboard payload
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data:
+                    type: object
+                    properties:
+                      quotas:
+                        $ref: '#/components/schemas/QuotaMetricsDTO'
+
+  /admin/billing/upgrade:
+    post:
+      tags: [Company Admin Console]
+      summary: Self-service subscription plan upgrade unlocking higher video & storage quotas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subscriptionPlanId]
+              properties:
+                subscriptionPlanId: { type: string, format: uuid }
+                currency: { type: string, enum: [IDR, USD] }
+      responses:
+        '200':
+          description: Subscription upgraded
+
+  /admin/settings:
+    get:
+      tags: [Company Admin Console]
+      summary: Get company settings (`autoPublishCourses`, `defaultLanguage`, `certificateTemplateConfig`)
+      responses:
+        '200':
+          description: Company settings
+    patch:
+      tags: [Company Admin Console]
+      summary: Update company workflow toggle, default language & certificate template
+      responses:
+        '200':
+          description: Settings updated
+
+  /admin/gamification/rules:
+    get:
+      tags: [Company Admin Console]
+      summary: List dynamic company EXP rules
+      responses:
+        '200': { description: Rules list }
+    put:
+      tags: [Company Admin Console]
+      summary: Create or update dynamic EXP rule for Learner or Creator action
+      responses:
+        '200': { description: Rule saved }
+
+  /admin/gamification/levels:
+    get:
+      tags: [Company Admin Console]
+      summary: List bilingual EN/ID dynamic levels (Learner & Creator tracks)
+      responses:
+        '200': { description: Levels list }
+    put:
+      tags: [Company Admin Console]
+      summary: Create or update a bilingual EN/ID level threshold & badge
+      responses:
+        '200': { description: Level saved }
+
+  /admin/knowledge-categories:
+    get:
+      tags: [Company Admin Console]
+      summary: List company bilingual Knowledge Categories
+      responses:
+        '200': { description: Categories list }
+    post:
+      tags: [Company Admin Console]
+      summary: Create dynamic bilingual Knowledge Category (EN/ID)
+      responses:
+        '200': { description: Category created }
+
+  /webhooks/cloudflare/stream:
+    post:
+      tags: [Webhooks]
+      summary: Cloudflare Stream webhook (HMAC-SHA256 verified, idempotent duration & quota sync)
+      security: []
+      parameters:
+        - name: Webhook-Signature
+          in: header
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Webhook processed idempotently
+        '401':
+          description: Invalid HMAC signature
