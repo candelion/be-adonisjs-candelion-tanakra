@@ -33,6 +33,11 @@ const bodyParserConfig = defineConfig({
     convertEmptyStringsToNull: true,
 
     /**
+     * Batas muatan JSON dinaikkan untuk impor GeoJSON (maksimal 500 bidang).
+     */
+    limit: '10mb',
+
+    /**
      * Content types handled by the JSON parser.
      */
     types: [

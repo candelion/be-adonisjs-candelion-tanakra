@@ -19,6 +19,8 @@ const AdminRolesController = () => import('#controllers/admin/roles_controller')
 const AdminAuditLogsController = () => import('#controllers/admin/audit_logs_controller')
 const ProjectsController = () => import('#controllers/projects_controller')
 const ZonesController = () => import('#controllers/zones_controller')
+const LandsController = () => import('#controllers/lands_controller')
+const GeoController = () => import('#controllers/geo_controller')
 
 /**
  * Pemeriksaan kesiapan layanan. Dipakai sebagai smoke test setelah deploy.
@@ -120,6 +122,43 @@ router
         router
           .delete('projects/:projectId/zones/:id', [ZonesController, 'destroy'])
           .use(middleware.permission({ module: 'projects', action: 'delete' }))
+
+        // Bidang tanah
+        router
+          .get('lands/map', [LandsController, 'map'])
+          .use(middleware.permission({ module: 'lands', action: 'view' }))
+        router
+          .get('lands/export', [LandsController, 'export'])
+          .use(middleware.permission({ module: 'lands', action: 'view' }))
+        router
+          .post('lands/check-overlap', [LandsController, 'checkOverlap'])
+          .use(middleware.permission({ module: 'lands', action: 'view' }))
+        router
+          .post('lands/import', [LandsController, 'import'])
+          .use(middleware.permission({ module: 'lands', action: 'create' }))
+        router
+          .get('lands', [LandsController, 'index'])
+          .use(middleware.permission({ module: 'lands', action: 'view' }))
+        router
+          .post('lands', [LandsController, 'store'])
+          .use(middleware.permission({ module: 'lands', action: 'create' }))
+        router
+          .get('lands/:id', [LandsController, 'show'])
+          .use(middleware.permission({ module: 'lands', action: 'view' }))
+        router
+          .patch('lands/:id', [LandsController, 'update'])
+          .use(middleware.permission({ module: 'lands', action: 'update' }))
+        router
+          .delete('lands/:id', [LandsController, 'destroy'])
+          .use(middleware.permission({ module: 'lands', action: 'delete' }))
+
+        // Konversi koordinat TM-3
+        router
+          .post('geo/tm3/to-wgs84', [GeoController, 'tm3ToWgs84'])
+          .use(middleware.permission({ module: 'lands', action: 'view' }))
+        router
+          .post('geo/wgs84/to-tm3', [GeoController, 'wgs84ToTm3'])
+          .use(middleware.permission({ module: 'lands', action: 'view' }))
 
         // Administrasi: pengguna
         router

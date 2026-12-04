@@ -52,5 +52,24 @@
     "created": "Zone added.",
     "updated": "Zone updated.",
     "deleted": "Zone deleted."
+  },
+  "lands": {
+    "not_found": "Land parcel not found.",
+    "code_taken": "Land code {code} is already used in this project.",
+    "code_exhausted": "No more land codes are available for this project.",
+    "invalid_code": "Land code cannot be empty.",
+    "invalid_status": "The land status is not recognized.",
+    "invalid_geometry": "The land geometry is invalid: {reason}.",
+    "geometry_too_small": "The land area is too small to save.",
+    "overlap": "This land parcel overlaps another parcel. Adjust the polygon boundary first.",
+    "created": "Land parcel created.",
+    "updated": "Land parcel updated.",
+    "deleted": "Land parcel deleted.",
+    "imported": "{imported} parcels imported, {skipped} skipped."
+  },
+  "geo": {
+    "invalid_zone": "The TM-3 zone must be between {min} and {max}.",
+    "invalid_coordinate": "The provided coordinate is invalid.",
+    "conversion_failed": "The TM-3 coordinate could not be converted."
   }
 }

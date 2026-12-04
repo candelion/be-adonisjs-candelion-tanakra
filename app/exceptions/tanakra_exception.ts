@@ -11,6 +11,7 @@ export default class TanakraException extends Exception {
       status?: number
       code?: string
       params?: Record<string, string | number>
+      details?: unknown
     } = {}
   ) {
     super(translationKey, {
@@ -18,9 +19,11 @@ export default class TanakraException extends Exception {
       code: options.code ?? 'E_TANAKRA_DOMAIN_ERROR',
     })
     this.params = options.params ?? {}
+    this.details = options.details
   }
 
   public params: Record<string, string | number>
+  public details?: unknown
 
   async handle(error: this, ctx: HttpContext) {
     const message = ctx.i18n ? ctx.i18n.t(error.translationKey, error.params) : error.translationKey
@@ -31,6 +34,7 @@ export default class TanakraException extends Exception {
         code: error.code,
         message,
         locale: ctx.locale ?? 'id',
+        ...(error.details !== undefined ? { details: error.details } : {}),
       },
     })
   }

@@ -52,5 +52,24 @@
     "created": "Zona berhasil ditambahkan.",
     "updated": "Zona berhasil diperbarui.",
     "deleted": "Zona berhasil dihapus."
+  },
+  "lands": {
+    "not_found": "Bidang tanah tidak ditemukan.",
+    "code_taken": "Kode bidang {code} sudah dipakai pada proyek ini.",
+    "code_exhausted": "Tidak ada lagi kode bidang yang tersedia untuk proyek ini.",
+    "invalid_code": "Kode bidang tidak boleh kosong.",
+    "invalid_status": "Status bidang tanah tidak dikenali.",
+    "invalid_geometry": "Geometri bidang tanah tidak valid: {reason}.",
+    "geometry_too_small": "Luas bidang tanah terlalu kecil untuk disimpan.",
+    "overlap": "Bidang tanah tumpang tindih dengan bidang lain. Sesuaikan batas poligon terlebih dahulu.",
+    "created": "Bidang tanah berhasil ditambahkan.",
+    "updated": "Bidang tanah berhasil diperbarui.",
+    "deleted": "Bidang tanah berhasil dihapus.",
+    "imported": "{imported} bidang diimpor, {skipped} dilewati."
+  },
+  "geo": {
+    "invalid_zone": "Zona TM-3 harus antara {min} dan {max}.",
+    "invalid_coordinate": "Koordinat yang diberikan tidak valid.",
+    "conversion_failed": "Koordinat TM-3 tidak dapat dikonversi."
   }
 }

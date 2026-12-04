@@ -61,6 +61,39 @@ export class CompanyProfileSchema extends BaseModel {
   declare website: string | null
 }
 
+export class LandSchema extends BaseModel {
+  static $columns = ['address', 'areaM2', 'code', 'createdAt', 'createdBy', 'deletedAt', 'geometry', 'id', 'notes', 'ownerName', 'projectId', 'status', 'updatedAt', 'zoneId'] as const
+  $columns = LandSchema.$columns
+  @column()
+  declare address: string | null
+  @column({ columnName: 'area_m2' })
+  declare areaM2: string
+  @column()
+  declare code: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdBy: string | null
+  @column.dateTime()
+  declare deletedAt: DateTime | null
+  @column()
+  declare geometry: any
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare notes: string | null
+  @column()
+  declare ownerName: string | null
+  @column()
+  declare projectId: string
+  @column()
+  declare status: any
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare zoneId: string | null
+}
+
 export class NotificationSchema extends BaseModel {
   static $columns = ['actionUrl', 'actorUserId', 'bodyI18N', 'createdAt', 'id', 'metadata', 'readAt', 'referenceId', 'referenceType', 'titleI18N', 'type', 'userId'] as const
   $columns = NotificationSchema.$columns
@@ -151,6 +184,21 @@ export class RolePermissionSchema extends BaseModel {
   declare permissionId: string
   @column()
   declare role: any
+}
+
+export class SpatialRefSySchema extends BaseModel {
+  static $columns = ['authName', 'authSrid', 'proj4Text', 'srid', 'srtext'] as const
+  $columns = SpatialRefSySchema.$columns
+  @column()
+  declare authName: string | null
+  @column()
+  declare authSrid: number | null
+  @column({ columnName: 'proj4text' })
+  declare proj4Text: string | null
+  @column({ isPrimary: true })
+  declare srid: number
+  @column()
+  declare srtext: string | null
 }
 
 export class UserSchema extends BaseModel {
