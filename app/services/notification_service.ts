@@ -2,9 +2,9 @@ import { EventEmitter } from 'node:events'
 import { DateTime } from 'luxon'
 import { Redis } from 'ioredis'
 import env from '#start/env'
-import redis from '@adonisjs/redis/services/main'
 import Notification from '#models/notification'
 import User from '#models/user'
+import { getFailFastRedis } from '#services/redis_utils'
 import type {
   BilingualText,
   NotificationType,
@@ -107,7 +107,7 @@ export default class NotificationService {
     localNotificationBus.emit(channel, rawPayload)
 
     try {
-      await redis.publish(channel, rawPayload)
+      await getFailFastRedis().publish(channel, rawPayload)
     } catch {
       // Pelanggan SSE di proses ini tetap menerima event lewat localNotificationBus
     }

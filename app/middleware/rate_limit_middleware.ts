@@ -1,7 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
-import redis from '@adonisjs/redis/services/main'
 import TanakraException from '#exceptions/tanakra_exception'
+import { getFailFastRedis } from '#services/redis_utils'
 
 export interface RateLimitOptions {
   keyPrefix: string
@@ -66,6 +66,8 @@ export default class RateLimitMiddleware {
     let ttl = options.windowSeconds
 
     try {
+      const redis = getFailFastRedis()
+
       // Atomic INCR + EXPIRE via Lua script prevents orphan keys without TTL
       const luaScript = `
         local c = redis.call('INCR', KEYS[1])
