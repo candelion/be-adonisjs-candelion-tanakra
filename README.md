@@ -12,7 +12,11 @@ Backend Tanakra: Pemetaan Pembebasan Lahan & Sertifikat Tanah.
 
 ## Menjalankan
 
+Backend membutuhkan **Node.js 24**. Di mesin ini Node 24 terpasang lewat Homebrew
+(`keg-only`) sehingga tidak menggantikan `node` bawaan:
+
 ```bash
+export PATH="/opt/homebrew/opt/node@24/bin:$PATH"   # atau sesuai lokasi node 24 Anda
 npm install
 cp .env.example .env          # lalu isi APP_KEY, DB_*, dan ADMIN_*
 node ace migration:run
