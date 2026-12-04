@@ -2,6 +2,7 @@ import { DateTime } from 'luxon'
 import hash from '@adonisjs/core/services/hash'
 import type { HttpContext } from '@adonisjs/core/http'
 import User from '#models/user'
+import AuditService from '#services/audit_service'
 import RbacService from '#services/rbac_service'
 import TanakraException from '#exceptions/tanakra_exception'
 import { SESSION_LOGIN_AT_KEY } from '#middleware/auth_middleware'
@@ -13,11 +14,13 @@ import { changePasswordValidator, loginValidator, updateProfileValidator } from 
  */
 export default class AuthController {
   private rbac = new RbacService()
+  private audit = new AuditService()
 
   /**
    * POST /api/v1/auth/login
    */
-  async login({ request, i18n, auth, session }: HttpContext) {
+  async login(ctx: HttpContext) {
+    const { request, i18n, auth, session } = ctx
     const payload = await request.validateUsing(loginValidator, {
       messagesProvider: i18n.createMessagesProvider(),
     })
@@ -48,6 +51,16 @@ export default class AuthController {
 
     user.lastLoginAt = DateTime.utc()
     await user.save()
+
+    await this.audit.record({
+      ctx,
+      actor: user,
+      action: 'auth.login',
+      module: 'users',
+      referenceType: 'user',
+      referenceId: user.id,
+      description: 'Pengguna masuk ke aplikasi.',
+    })
 
     return {
       success: true,
@@ -81,9 +94,22 @@ export default class AuthController {
   /**
    * POST /api/v1/auth/logout
    */
-  async logout({ auth, i18n, session }: HttpContext) {
+  async logout(ctx: HttpContext) {
+    const { auth, i18n, session } = ctx
+    const user = auth.getUserOrFail()
+
     await auth.use('web').logout()
     session.forget(SESSION_LOGIN_AT_KEY)
+
+    await this.audit.record({
+      ctx,
+      actor: user,
+      action: 'auth.logout',
+      module: 'users',
+      referenceType: 'user',
+      referenceId: user.id,
+      description: 'Pengguna keluar dari aplikasi.',
+    })
 
     return {
       success: true,
@@ -94,7 +120,8 @@ export default class AuthController {
   /**
    * PATCH /api/v1/auth/profile
    */
-  async updateProfile({ auth, request, i18n }: HttpContext) {
+  async updateProfile(ctx: HttpContext) {
+    const { auth, request, i18n } = ctx
     const user = auth.getUserOrFail()
 
     const payload = await request.validateUsing(updateProfileValidator, {
@@ -103,6 +130,16 @@ export default class AuthController {
 
     user.merge(payload)
     await user.save()
+
+    await this.audit.record({
+      ctx,
+      actor: user,
+      action: 'auth.profile_updated',
+      module: 'users',
+      referenceType: 'user',
+      referenceId: user.id,
+      description: 'Pengguna memperbarui profilnya.',
+    })
 
     return {
       success: true,
@@ -115,7 +152,8 @@ export default class AuthController {
    * PATCH /api/v1/auth/password
    * Setelah kata sandi berubah, sesi saat ini dibuat ulang.
    */
-  async changePassword({ auth, request, i18n, session }: HttpContext) {
+  async changePassword(ctx: HttpContext) {
+    const { auth, request, i18n, session } = ctx
     const user = auth.getUserOrFail()
 
     const payload = await request.validateUsing(changePasswordValidator, {
@@ -131,11 +169,22 @@ export default class AuthController {
     }
 
     user.password = payload.newPassword
+    user.sessionInvalidBefore = DateTime.utc()
     await user.save()
 
     await auth.use('web').logout()
     await auth.use('web').login(user)
     session.put(SESSION_LOGIN_AT_KEY, DateTime.utc().toISO())
+
+    await this.audit.record({
+      ctx,
+      actor: user,
+      action: 'auth.password_changed',
+      module: 'users',
+      referenceType: 'user',
+      referenceId: user.id,
+      description: 'Pengguna mengubah kata sandinya sendiri.',
+    })
 
     return {
       success: true,

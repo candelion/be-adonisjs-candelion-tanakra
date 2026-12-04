@@ -48,6 +48,15 @@ export default class AuthMiddleware {
       })
     }
 
+    const invalidBefore = user.sessionInvalidBefore
+    if (invalidBefore && startedAt && startedAt < invalidBefore) {
+      await ctx.auth.use('web').logout()
+      throw new TanakraException('messages.auth.session_revoked', {
+        status: 401,
+        code: 'E_SESSION_REVOKED',
+      })
+    }
+
     return next()
   }
 }

@@ -43,6 +43,9 @@ export default class User extends compose(BaseModel, AuthFinder) {
   @column.dateTime()
   declare lastLoginAt: DateTime | null
 
+  @column.dateTime()
+  declare sessionInvalidBefore: DateTime | null
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 

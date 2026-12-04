@@ -3,6 +3,7 @@
     "invalid_credentials": "Email atau kata sandi tidak valid.",
     "account_inactive": "Akun Anda sedang dinonaktifkan. Hubungi Administrator.",
     "session_expired": "Sesi login Anda telah berakhir. Silakan login kembali.",
+    "session_revoked": "Sesi Anda telah dicabut karena kata sandi diubah. Silakan login kembali.",
     "logged_out": "Anda telah keluar dari sesi.",
     "profile_updated": "Profil berhasil diperbarui.",
     "password_changed": "Kata sandi berhasil diubah.",
@@ -16,5 +17,40 @@
   },
   "common": {
     "not_found": "Data yang diminta tidak ditemukan."
+  },
+  "users": {
+    "not_found": "Pengguna tidak ditemukan.",
+    "email_taken": "Alamat email tersebut sudah dipakai pengguna lain.",
+    "created": "Pengguna berhasil dibuat.",
+    "updated": "Data pengguna berhasil diperbarui.",
+    "activated": "Pengguna berhasil diaktifkan.",
+    "deactivated": "Pengguna berhasil dinonaktifkan.",
+    "deleted": "Pengguna berhasil dihapus.",
+    "password_reset": "Kata sandi pengguna berhasil diatur ulang.",
+    "last_admin_protected": "Tindakan ini akan menghilangkan Administrator aktif terakhir. Tambahkan Administrator lain terlebih dahulu.",
+    "self_deactivate_forbidden": "Anda tidak dapat menonaktifkan akun Anda sendiri.",
+    "self_role_forbidden": "Anda tidak dapat mengubah peran akun Anda sendiri.",
+    "self_delete_forbidden": "Anda tidak dapat menghapus akun Anda sendiri."
+  },
+  "roles": {
+    "not_found": "Peran tidak ditemukan.",
+    "admin_locked": "Hak akses peran Admin selalu lengkap dan tidak dapat diubah.",
+    "permissions_updated": "Hak akses peran berhasil diperbarui.",
+    "invalid_permission": "Hak akses berikut tidak dikenali: {permissions}."
+  },
+  "projects": {
+    "not_found": "Proyek tidak ditemukan.",
+    "code_taken": "Kode proyek tersebut sudah dipakai proyek lain.",
+    "created": "Proyek berhasil dibuat.",
+    "updated": "Proyek berhasil diperbarui.",
+    "deleted": "Proyek berhasil diarsipkan.",
+    "invalid_date_range": "Tanggal selesai tidak boleh lebih awal daripada tanggal mulai."
+  },
+  "zones": {
+    "not_found": "Zona tidak ditemukan.",
+    "code_taken": "Kode zona tersebut sudah dipakai pada proyek ini.",
+    "created": "Zona berhasil ditambahkan.",
+    "updated": "Zona berhasil diperbarui.",
+    "deleted": "Zona berhasil dihapus."
   }
 }

@@ -3,6 +3,7 @@
     "invalid_credentials": "The email or password you entered is incorrect.",
     "account_inactive": "Your account is disabled. Please contact the administrator.",
     "session_expired": "Your session has ended. Please sign in again.",
+    "session_revoked": "Your session was revoked because the password changed. Please sign in again.",
     "logged_out": "You have been signed out.",
     "profile_updated": "Your profile has been updated.",
     "password_changed": "Your password has been changed.",
@@ -16,5 +17,40 @@
   },
   "common": {
     "not_found": "The requested record was not found."
+  },
+  "users": {
+    "not_found": "User not found.",
+    "email_taken": "That email address is already used by another user.",
+    "created": "User created.",
+    "updated": "User updated.",
+    "activated": "User activated.",
+    "deactivated": "User deactivated.",
+    "deleted": "User deleted.",
+    "password_reset": "The user's password was reset.",
+    "last_admin_protected": "This action would remove the last active Administrator. Add another Administrator first.",
+    "self_deactivate_forbidden": "You cannot deactivate your own account.",
+    "self_role_forbidden": "You cannot change your own role.",
+    "self_delete_forbidden": "You cannot delete your own account."
+  },
+  "roles": {
+    "not_found": "Role not found.",
+    "admin_locked": "The Admin role always has every permission and cannot be changed.",
+    "permissions_updated": "Role permissions updated.",
+    "invalid_permission": "The following permissions are not recognized: {permissions}."
+  },
+  "projects": {
+    "not_found": "Project not found.",
+    "code_taken": "That project code is already used by another project.",
+    "created": "Project created.",
+    "updated": "Project updated.",
+    "deleted": "Project archived.",
+    "invalid_date_range": "The end date cannot be earlier than the start date."
+  },
+  "zones": {
+    "not_found": "Zone not found.",
+    "code_taken": "That zone code is already used in this project.",
+    "created": "Zone added.",
+    "updated": "Zone updated.",
+    "deleted": "Zone deleted."
   }
 }

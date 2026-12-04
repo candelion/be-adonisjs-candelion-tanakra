@@ -14,6 +14,11 @@ import { middleware } from '#start/kernel'
 const AuthController = () => import('#controllers/auth_controller')
 const NotificationsController = () => import('#controllers/notifications_controller')
 const DocsController = () => import('#controllers/docs_controller')
+const AdminUsersController = () => import('#controllers/admin/users_controller')
+const AdminRolesController = () => import('#controllers/admin/roles_controller')
+const AdminAuditLogsController = () => import('#controllers/admin/audit_logs_controller')
+const ProjectsController = () => import('#controllers/projects_controller')
+const ZonesController = () => import('#controllers/zones_controller')
 
 /**
  * Pemeriksaan kesiapan layanan. Dipakai sebagai smoke test setelah deploy.
@@ -84,6 +89,76 @@ router
         router.patch('notifications/read-all', [NotificationsController, 'markAllAsRead'])
         router.patch('notifications/:id/read', [NotificationsController, 'markAsRead'])
         router.delete('notifications/:id', [NotificationsController, 'destroy'])
+
+        // Proyek
+        router
+          .get('projects', [ProjectsController, 'index'])
+          .use(middleware.permission({ module: 'projects', action: 'view' }))
+        router
+          .post('projects', [ProjectsController, 'store'])
+          .use(middleware.permission({ module: 'projects', action: 'create' }))
+        router
+          .get('projects/:id', [ProjectsController, 'show'])
+          .use(middleware.permission({ module: 'projects', action: 'view' }))
+        router
+          .patch('projects/:id', [ProjectsController, 'update'])
+          .use(middleware.permission({ module: 'projects', action: 'update' }))
+        router
+          .delete('projects/:id', [ProjectsController, 'destroy'])
+          .use(middleware.permission({ module: 'projects', action: 'delete' }))
+
+        // Zona dalam proyek
+        router
+          .get('projects/:projectId/zones', [ZonesController, 'index'])
+          .use(middleware.permission({ module: 'projects', action: 'view' }))
+        router
+          .post('projects/:projectId/zones', [ZonesController, 'store'])
+          .use(middleware.permission({ module: 'projects', action: 'create' }))
+        router
+          .patch('projects/:projectId/zones/:id', [ZonesController, 'update'])
+          .use(middleware.permission({ module: 'projects', action: 'update' }))
+        router
+          .delete('projects/:projectId/zones/:id', [ZonesController, 'destroy'])
+          .use(middleware.permission({ module: 'projects', action: 'delete' }))
+
+        // Administrasi: pengguna
+        router
+          .get('admin/users', [AdminUsersController, 'index'])
+          .use(middleware.permission({ module: 'users', action: 'view' }))
+        router
+          .post('admin/users', [AdminUsersController, 'store'])
+          .use(middleware.permission({ module: 'users', action: 'create' }))
+        router
+          .get('admin/users/:id', [AdminUsersController, 'show'])
+          .use(middleware.permission({ module: 'users', action: 'view' }))
+        router
+          .patch('admin/users/:id', [AdminUsersController, 'update'])
+          .use(middleware.permission({ module: 'users', action: 'update' }))
+        router
+          .patch('admin/users/:id/status', [AdminUsersController, 'updateStatus'])
+          .use(middleware.permission({ module: 'users', action: 'update' }))
+        router
+          .patch('admin/users/:id/password', [AdminUsersController, 'resetPassword'])
+          .use(middleware.permission({ module: 'users', action: 'update' }))
+        router
+          .delete('admin/users/:id', [AdminUsersController, 'destroy'])
+          .use(middleware.permission({ module: 'users', action: 'delete' }))
+
+        // Administrasi: peran dan hak akses
+        router
+          .get('admin/roles', [AdminRolesController, 'index'])
+          .use(middleware.permission({ module: 'roles', action: 'view' }))
+        router
+          .get('admin/roles/:role/permissions', [AdminRolesController, 'show'])
+          .use(middleware.permission({ module: 'roles', action: 'view' }))
+        router
+          .put('admin/roles/:role/permissions', [AdminRolesController, 'update'])
+          .use(middleware.permission({ module: 'roles', action: 'update' }))
+
+        // Administrasi: log audit
+        router
+          .get('admin/audit-logs', [AdminAuditLogsController, 'index'])
+          .use(middleware.permission({ module: 'audit_logs', action: 'view' }))
       })
       .use([middleware.auth()])
   })
