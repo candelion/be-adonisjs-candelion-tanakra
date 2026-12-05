@@ -99,5 +99,51 @@
     "land_not_found": "Land parcel not found.",
     "invalid_status": "The BPN status is not recognized.",
     "updated": "BPN legality saved."
+  },
+  "compensation": {
+    "invalid_filter": "The filter value is not recognized.",
+    "user_not_found": "The selected user is inactive or was not found."
+  },
+  "valuations": {
+    "not_found": "Valuation not found.",
+    "created": "Valuation created.",
+    "updated": "Valuation updated.",
+    "approved": "Valuation approved.",
+    "rejected": "Valuation rejected.",
+    "deleted": "Valuation deleted."
+  },
+  "negotiations": {
+    "not_found": "Negotiation not found.",
+    "created": "Negotiation created.",
+    "updated": "Negotiation updated.",
+    "agreed": "Compensation agreement recorded.",
+    "deleted": "Negotiation deleted."
+  },
+  "payments": {
+    "not_found": "Payment not found.",
+    "created": "Payment created.",
+    "updated": "Payment updated.",
+    "approved": "Payment approved.",
+    "paid": "Payment marked as paid.",
+    "deleted": "Payment deleted."
+  },
+  "followups": {
+    "invalid_filter": "The filter value is not recognized.",
+    "user_not_found": "The selected user is inactive or was not found."
+  },
+  "issues": {
+    "not_found": "Issue not found.",
+    "created": "Issue recorded.",
+    "updated": "Issue updated.",
+    "deleted": "Issue deleted."
+  },
+  "instructions": {
+    "not_found": "Instruction not found.",
+    "forbidden": "This instruction is not addressed to your role.",
+    "created": "Instruction created.",
+    "updated": "Instruction updated.",
+    "acknowledged": "Instruction acknowledged.",
+    "completed": "Instruction marked as completed.",
+    "deleted": "Instruction deleted."
   }
 }

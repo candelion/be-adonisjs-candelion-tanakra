@@ -104,6 +104,74 @@ export class DocumentSchema extends BaseModel {
   declare uploadedBy: string | null
 }
 
+export class InstructionSchema extends BaseModel {
+  static $columns = ['acknowledgedAt', 'body', 'completedAt', 'createdAt', 'createdBy', 'deletedAt', 'dueDate', 'id', 'priority', 'projectId', 'recipientRole', 'status', 'title', 'updatedAt'] as const
+  $columns = InstructionSchema.$columns
+  @column.dateTime()
+  declare acknowledgedAt: DateTime | null
+  @column()
+  declare body: string | null
+  @column.dateTime()
+  declare completedAt: DateTime | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdBy: string | null
+  @column.dateTime()
+  declare deletedAt: DateTime | null
+  @column.date()
+  declare dueDate: DateTime | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare priority: any
+  @column()
+  declare projectId: string | null
+  @column()
+  declare recipientRole: any
+  @column()
+  declare status: any
+  @column()
+  declare title: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
+export class LandIssueSchema extends BaseModel {
+  static $columns = ['assignedTo', 'category', 'createdAt', 'deletedAt', 'description', 'id', 'landId', 'projectId', 'reportedBy', 'resolution', 'resolvedAt', 'severity', 'status', 'title', 'updatedAt'] as const
+  $columns = LandIssueSchema.$columns
+  @column()
+  declare assignedTo: string | null
+  @column()
+  declare category: any
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare deletedAt: DateTime | null
+  @column()
+  declare description: string | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare landId: string | null
+  @column()
+  declare projectId: string
+  @column()
+  declare reportedBy: string | null
+  @column()
+  declare resolution: string | null
+  @column.dateTime()
+  declare resolvedAt: DateTime | null
+  @column()
+  declare severity: any
+  @column()
+  declare status: any
+  @column()
+  declare title: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
 export class LandLegalitySchema extends BaseModel {
   static $columns = ['bpnNotes', 'bpnStatus', 'certificateDate', 'certificateNumber', 'certificateOwnerName', 'certificateType', 'createdAt', 'createdBy', 'landBookNumber', 'landId', 'projectId', 'registeredAreaM2', 'updatedAt', 'updatedBy'] as const
   $columns = LandLegalitySchema.$columns
@@ -135,6 +203,82 @@ export class LandLegalitySchema extends BaseModel {
   declare updatedAt: DateTime
   @column()
   declare updatedBy: string | null
+}
+
+export class LandNegotiationSchema extends BaseModel {
+  static $columns = ['agreedAmount', 'closedAt', 'counterAmount', 'createdAt', 'createdBy', 'deletedAt', 'id', 'landId', 'negotiatorId', 'notes', 'offerAmount', 'projectId', 'round', 'scheduledAt', 'status', 'updatedAt'] as const
+  $columns = LandNegotiationSchema.$columns
+  @column()
+  declare agreedAmount: string | null
+  @column.date()
+  declare closedAt: DateTime | null
+  @column()
+  declare counterAmount: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdBy: string | null
+  @column.dateTime()
+  declare deletedAt: DateTime | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare landId: string
+  @column()
+  declare negotiatorId: string | null
+  @column()
+  declare notes: string | null
+  @column()
+  declare offerAmount: string
+  @column()
+  declare projectId: string
+  @column()
+  declare round: number
+  @column.date()
+  declare scheduledAt: DateTime | null
+  @column()
+  declare status: any
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
+export class LandPaymentSchema extends BaseModel {
+  static $columns = ['amount', 'approvedAt', 'approvedBy', 'createdAt', 'createdBy', 'deletedAt', 'dueDate', 'id', 'landId', 'notes', 'paidAt', 'paymentMethod', 'projectId', 'referenceNumber', 'status', 'term', 'updatedAt'] as const
+  $columns = LandPaymentSchema.$columns
+  @column()
+  declare amount: string
+  @column.dateTime()
+  declare approvedAt: DateTime | null
+  @column()
+  declare approvedBy: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdBy: string | null
+  @column.dateTime()
+  declare deletedAt: DateTime | null
+  @column.date()
+  declare dueDate: DateTime | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare landId: string
+  @column()
+  declare notes: string | null
+  @column.dateTime()
+  declare paidAt: DateTime | null
+  @column()
+  declare paymentMethod: string | null
+  @column()
+  declare projectId: string
+  @column()
+  declare referenceNumber: string | null
+  @column()
+  declare status: any
+  @column()
+  declare term: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
 }
 
 export class LandSurveySchema extends BaseModel {
@@ -170,6 +314,45 @@ export class LandSurveySchema extends BaseModel {
   declare status: any
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
+}
+
+export class LandValuationSchema extends BaseModel {
+  static $columns = ['approvedAt', 'approvedBy', 'approvedValue', 'createdAt', 'createdBy', 'deletedAt', 'id', 'landId', 'marketValue', 'method', 'notes', 'offerValue', 'projectId', 'status', 'updatedAt', 'valuationDate', 'valuerName'] as const
+  $columns = LandValuationSchema.$columns
+  @column.dateTime()
+  declare approvedAt: DateTime | null
+  @column()
+  declare approvedBy: string | null
+  @column()
+  declare approvedValue: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdBy: string | null
+  @column.dateTime()
+  declare deletedAt: DateTime | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare landId: string
+  @column()
+  declare marketValue: string
+  @column()
+  declare method: any
+  @column()
+  declare notes: string | null
+  @column()
+  declare offerValue: string
+  @column()
+  declare projectId: string
+  @column()
+  declare status: any
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column.date()
+  declare valuationDate: DateTime | null
+  @column()
+  declare valuerName: string | null
 }
 
 export class LandSchema extends BaseModel {

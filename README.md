@@ -48,6 +48,14 @@ Pemeriksaan kesiapan: `GET http://localhost:3333/` menampilkan status database d
 - Legalitas BPN disimpan satu baris per bidang dan dibaca lewat `GET /api/v1/legalities`
   (seluruh bidang, termasuk yang belum punya catatan) atau
   `GET /api/v1/lands/:landId/legality`. Penyimpanan memakai `PUT /api/v1/lands/:landId/legality`.
+- Kompensasi terdiri dari penilaian (`/api/v1/valuations`), negosiasi
+  (`/api/v1/negotiations`), dan pembayaran (`/api/v1/payments`). Persetujuan memakai
+  `POST /api/v1/valuations/:id/approve`, `POST /api/v1/negotiations/:id/agree`, dan
+  `POST /api/v1/payments/:id/approve`; pelunasan memakai `POST /api/v1/payments/:id/pay`.
+- Permasalahan (`/api/v1/issues`) dan instruksi pimpinan (`/api/v1/instructions`) mendukung
+  penerimaan (`/acknowledge`) dan penyelesaian (`/complete`). Instruksi hanya terlihat oleh
+  peran penerima dan pembuatnya; admin melihat semua.
+- Ringkasan lintas modul untuk dasbor tersedia di `GET /api/v1/reports/summary`.
 
 ## Otentikasi dan keamanan
 

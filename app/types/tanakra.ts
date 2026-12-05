@@ -99,6 +99,8 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<Exclude<UserRole, 'admin'>, string
     'issues:create',
     'issues:update',
     'issues:delete',
+    'instructions:view',
+    'instructions:update',
     'reports:view',
   ],
   surveyor: [
@@ -108,6 +110,8 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<Exclude<UserRole, 'admin'>, string
     'surveys:view',
     'surveys:create',
     'surveys:update',
+    'instructions:view',
+    'instructions:update',
   ],
   legal: [
     'projects:view',
@@ -121,6 +125,8 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<Exclude<UserRole, 'admin'>, string
     'legal:update',
     'legal:delete',
     'surveys:view',
+    'instructions:view',
+    'instructions:update',
     'valuations:view',
     'negotiations:view',
     'reports:view',
@@ -139,7 +145,9 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<Exclude<UserRole, 'admin'>, string
     'payments:view',
     'payments:approve',
     'issues:view',
+    'instructions:view',
     'instructions:create',
+    'instructions:update',
     'reports:view',
   ],
 }

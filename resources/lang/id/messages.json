@@ -99,5 +99,51 @@
     "land_not_found": "Bidang tanah tidak ditemukan.",
     "invalid_status": "Status BPN tidak dikenali.",
     "updated": "Legalitas BPN berhasil disimpan."
+  },
+  "compensation": {
+    "invalid_filter": "Nilai filter tidak dikenali.",
+    "user_not_found": "Pengguna yang dipilih tidak aktif atau tidak ditemukan."
+  },
+  "valuations": {
+    "not_found": "Penilaian tidak ditemukan.",
+    "created": "Penilaian berhasil dibuat.",
+    "updated": "Penilaian berhasil diperbarui.",
+    "approved": "Penilaian disetujui.",
+    "rejected": "Penilaian ditolak.",
+    "deleted": "Penilaian berhasil dihapus."
+  },
+  "negotiations": {
+    "not_found": "Negosiasi tidak ditemukan.",
+    "created": "Negosiasi berhasil dibuat.",
+    "updated": "Negosiasi berhasil diperbarui.",
+    "agreed": "Kesepakatan kompensasi berhasil dicatat.",
+    "deleted": "Negosiasi berhasil dihapus."
+  },
+  "payments": {
+    "not_found": "Pembayaran tidak ditemukan.",
+    "created": "Pembayaran berhasil dibuat.",
+    "updated": "Pembayaran berhasil diperbarui.",
+    "approved": "Pembayaran disetujui.",
+    "paid": "Pembayaran ditandai lunas.",
+    "deleted": "Pembayaran berhasil dihapus."
+  },
+  "followups": {
+    "invalid_filter": "Nilai filter tidak dikenali.",
+    "user_not_found": "Pengguna yang dipilih tidak aktif atau tidak ditemukan."
+  },
+  "issues": {
+    "not_found": "Permasalahan tidak ditemukan.",
+    "created": "Permasalahan berhasil dicatat.",
+    "updated": "Permasalahan berhasil diperbarui.",
+    "deleted": "Permasalahan berhasil dihapus."
+  },
+  "instructions": {
+    "not_found": "Instruksi tidak ditemukan.",
+    "forbidden": "Instruksi ini bukan untuk peran Anda.",
+    "created": "Instruksi berhasil dibuat.",
+    "updated": "Instruksi berhasil diperbarui.",
+    "acknowledged": "Instruksi diterima.",
+    "completed": "Instruksi ditandai selesai.",
+    "deleted": "Instruksi berhasil dihapus."
   }
 }

@@ -24,6 +24,9 @@ const GeoController = () => import('#controllers/geo_controller')
 const DocumentsController = () => import('#controllers/documents_controller')
 const SurveysController = () => import('#controllers/surveys_controller')
 const LegalitiesController = () => import('#controllers/legalities_controller')
+const CompensationsController = () => import('#controllers/compensations_controller')
+const FollowupsController = () => import('#controllers/followups_controller')
+const ReportsController = () => import('#controllers/reports_controller')
 
 /**
  * Pemeriksaan kesiapan layanan. Dipakai sebagai smoke test setelah deploy.
@@ -213,6 +216,117 @@ router
         router
           .put('lands/:landId/legality', [LegalitiesController, 'upsert'])
           .use(middleware.permission({ module: 'legal', action: 'update' }))
+
+        // Penilaian
+        router
+          .get('valuations', [CompensationsController, 'valuationsIndex'])
+          .use(middleware.permission({ module: 'valuations', action: 'view' }))
+        router
+          .post('valuations', [CompensationsController, 'valuationsStore'])
+          .use(middleware.permission({ module: 'valuations', action: 'create' }))
+        router
+          .post('valuations/:id/approve', [CompensationsController, 'valuationsApprove'])
+          .use(middleware.permission({ module: 'valuations', action: 'approve' }))
+        router
+          .post('valuations/:id/reject', [CompensationsController, 'valuationsReject'])
+          .use(middleware.permission({ module: 'valuations', action: 'approve' }))
+        router
+          .get('valuations/:id', [CompensationsController, 'valuationsShow'])
+          .use(middleware.permission({ module: 'valuations', action: 'view' }))
+        router
+          .patch('valuations/:id', [CompensationsController, 'valuationsUpdate'])
+          .use(middleware.permission({ module: 'valuations', action: 'update' }))
+        router
+          .delete('valuations/:id', [CompensationsController, 'valuationsDestroy'])
+          .use(middleware.permission({ module: 'valuations', action: 'delete' }))
+
+        // Negosiasi
+        router
+          .get('negotiations', [CompensationsController, 'negotiationsIndex'])
+          .use(middleware.permission({ module: 'negotiations', action: 'view' }))
+        router
+          .post('negotiations', [CompensationsController, 'negotiationsStore'])
+          .use(middleware.permission({ module: 'negotiations', action: 'create' }))
+        router
+          .post('negotiations/:id/agree', [CompensationsController, 'negotiationsAgree'])
+          .use(middleware.permission({ module: 'negotiations', action: 'approve' }))
+        router
+          .get('negotiations/:id', [CompensationsController, 'negotiationsShow'])
+          .use(middleware.permission({ module: 'negotiations', action: 'view' }))
+        router
+          .patch('negotiations/:id', [CompensationsController, 'negotiationsUpdate'])
+          .use(middleware.permission({ module: 'negotiations', action: 'update' }))
+        router
+          .delete('negotiations/:id', [CompensationsController, 'negotiationsDestroy'])
+          .use(middleware.permission({ module: 'negotiations', action: 'delete' }))
+
+        // Pembayaran
+        router
+          .get('payments', [CompensationsController, 'paymentsIndex'])
+          .use(middleware.permission({ module: 'payments', action: 'view' }))
+        router
+          .post('payments', [CompensationsController, 'paymentsStore'])
+          .use(middleware.permission({ module: 'payments', action: 'create' }))
+        router
+          .post('payments/:id/approve', [CompensationsController, 'paymentsApprove'])
+          .use(middleware.permission({ module: 'payments', action: 'approve' }))
+        router
+          .post('payments/:id/pay', [CompensationsController, 'paymentsPay'])
+          .use(middleware.permission({ module: 'payments', action: 'update' }))
+        router
+          .get('payments/:id', [CompensationsController, 'paymentsShow'])
+          .use(middleware.permission({ module: 'payments', action: 'view' }))
+        router
+          .patch('payments/:id', [CompensationsController, 'paymentsUpdate'])
+          .use(middleware.permission({ module: 'payments', action: 'update' }))
+        router
+          .delete('payments/:id', [CompensationsController, 'paymentsDestroy'])
+          .use(middleware.permission({ module: 'payments', action: 'delete' }))
+
+        // Permasalahan
+        router
+          .get('issues', [FollowupsController, 'issuesIndex'])
+          .use(middleware.permission({ module: 'issues', action: 'view' }))
+        router
+          .post('issues', [FollowupsController, 'issuesStore'])
+          .use(middleware.permission({ module: 'issues', action: 'create' }))
+        router
+          .get('issues/:id', [FollowupsController, 'issuesShow'])
+          .use(middleware.permission({ module: 'issues', action: 'view' }))
+        router
+          .patch('issues/:id', [FollowupsController, 'issuesUpdate'])
+          .use(middleware.permission({ module: 'issues', action: 'update' }))
+        router
+          .delete('issues/:id', [FollowupsController, 'issuesDestroy'])
+          .use(middleware.permission({ module: 'issues', action: 'delete' }))
+
+        // Instruksi pimpinan
+        router
+          .get('instructions', [FollowupsController, 'instructionsIndex'])
+          .use(middleware.permission({ module: 'instructions', action: 'view' }))
+        router
+          .post('instructions', [FollowupsController, 'instructionsStore'])
+          .use(middleware.permission({ module: 'instructions', action: 'create' }))
+        router
+          .post('instructions/:id/acknowledge', [FollowupsController, 'instructionsAcknowledge'])
+          .use(middleware.permission({ module: 'instructions', action: 'update' }))
+        router
+          .post('instructions/:id/complete', [FollowupsController, 'instructionsComplete'])
+          .use(middleware.permission({ module: 'instructions', action: 'update' }))
+        router
+          .get('instructions/:id', [FollowupsController, 'instructionsShow'])
+          .use(middleware.permission({ module: 'instructions', action: 'view' }))
+        router
+          .patch('instructions/:id', [FollowupsController, 'instructionsUpdate'])
+          .use(middleware.permission({ module: 'instructions', action: 'update' }))
+        router
+          .delete('instructions/:id', [FollowupsController, 'instructionsDestroy'])
+          .use(middleware.permission({ module: 'instructions', action: 'delete' }))
+
+        // Ringkasan pimpinan
+        router
+          .get('reports/summary', [ReportsController, 'summary'])
+          .use(middleware.permission({ module: 'reports', action: 'view' }))
 
         // Administrasi: pengguna
         router
