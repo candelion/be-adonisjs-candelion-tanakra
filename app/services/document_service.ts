@@ -187,7 +187,7 @@ export default class DocumentService {
 
     const land = landRows[0]
     const encrypted = encryptDocument(file)
-    const storageKey = `documents/${land.id}/${randomUUID()}.enc`
+    const storageKey = `tanakra/documents/${land.id}/${randomUUID()}.enc`
 
     await drive.use().put(storageKey, encrypted.ciphertext)
 

@@ -68,6 +68,17 @@ Pemeriksaan kesiapan: `GET http://localhost:3333/` menampilkan status database d
   `middleware.permission({ module, action })`.
 - Endpoint login dibatasi 10 percobaan per 5 menit per alamat IP.
 
+## Deploy ke VPS
+
+Panduan lengkap ada di [`docs/deploy-vps.md`](docs/deploy-vps.md). Workflow
+`.github/workflows/deploy.yml` melakukan clone repo, memilih port kosong mulai 3342,
+membuat database `candelion_tanakra`, menjalankan migrasi + seeder, PM2, dan nginx
+untuk `api-tanakra.candelion.co.id`.
+
+Secret GitHub yang wajib diisi: `VPS_HOST`, `VPS_USERNAME`, `VPS_PASSWORD`,
+`VPS_PORT`, dan `TANAKRA_ENV_FILE` (isi file `deploy-tanakra.env`). `CERTBOT_EMAIL`
+opsional. Jangan commit file environment produksi.
+
 ## Struktur
 
 ```

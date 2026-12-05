@@ -17,66 +17,153 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TANAKRA_ENV_FILE: ${{ secrets.TANAKRA_ENV_FILE }}
+          CERTBOT_EMAIL: ${{ secrets.CERTBOT_EMAIL }}
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USERNAME }}
           password: ${{ secrets.VPS_PASSWORD }}
           port: ${{ secrets.VPS_PORT }}
-          envs: GITHUB_TOKEN,TANAKRA_ENV_FILE
+          envs: GITHUB_TOKEN,TANAKRA_ENV_FILE,CERTBOT_EMAIL
           script: |
-            set -e
+            set -euo pipefail
             export NVM_DIR="$HOME/.nvm"
             [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
             source ~/.bashrc || true
 
-            APP_DIR="/root/be-adonisjs-tanakra"
+            echo "[0/8] Pemeriksaan awal..."
+            command -v node >/dev/null 2>&1 || { echo "::error::Node.js tidak ditemukan. Pasang Node 24 via nvm."; exit 1; }
+            NODE_MAJOR=$(node -p "process.versions.node.split('.')[0]")
+            if [ "$NODE_MAJOR" -lt 24 ]; then
+              echo "::error::Tanakra membutuhkan Node.js 24+. Versi saat ini: $(node -v)."
+              exit 1
+            fi
+            command -v pm2 >/dev/null 2>&1 || npm install -g pm2
+            command -v psql >/dev/null 2>&1 || { echo "::error::psql tidak ditemukan."; exit 1; }
+            command -v nginx >/dev/null 2>&1 || { echo "::error::nginx tidak ditemukan."; exit 1; }
 
-            echo "[1/6] Menyiapkan direktori aplikasi..."
+            APP_DIR="/root/be-adonisjs-tanakra"
+            DOMAIN="api-tanakra.candelion.co.id"
+            NGINX_CONF="/etc/nginx/sites-available/${DOMAIN}"
+            CERTBOT_EMAIL="${CERTBOT_EMAIL:-admin@candelion.co.id}"
+
+            echo "[1/8] Menyiapkan direktori aplikasi..."
             if [ ! -d "$APP_DIR/.git" ]; then
-              git clone https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git "$APP_DIR"
+              echo "Clone repositori ke $APP_DIR ..."
+              git clone "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git" "$APP_DIR"
             fi
             cd "$APP_DIR"
 
-            echo "[2/6] Menarik perubahan terbaru..."
-            git remote set-url origin https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git
+            echo "[2/8] Menarik perubahan terbaru..."
+            git remote set-url origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${{ github.repository }}.git"
             git fetch origin
             git reset --hard origin/main
-            git remote set-url origin https://github.com/${{ github.repository }}.git
+            git remote set-url origin "https://github.com/${{ github.repository }}.git"
 
-            # Seluruh konfigurasi produksi (APP_KEY, DB, R2, Redis) berasal dari
-            # GitHub Secret TANAKRA_ENV_FILE. Tidak ada rahasia di dalam repo.
-            if [ -z "$TANAKRA_ENV_FILE" ]; then
-              echo "::error::Secret TANAKRA_ENV_FILE kosong."
+            echo "[3/8] Menyiapkan environment dan port..."
+            if [ -z "${TANAKRA_ENV_FILE:-}" ]; then
+              echo "::error::Secret TANAKRA_ENV_FILE kosong. Isi dengan isi file deploy-tanakra.env."
               exit 1
             fi
-            if [ -f .env ]; then
-              PORT_VALUE=$(grep '^PORT=' .env | cut -d= -f2- | tr -d ' ' || true)
-              if [ -n "$PORT_VALUE" ]; then
-                TANAKRA_ENV_FILE=$(printf '%s\n' "$TANAKRA_ENV_FILE" | sed "s/^PORT=.*/PORT=${PORT_VALUE}/")
-              fi
-            fi
-            printf '%s\n' "$TANAKRA_ENV_FILE" > .env
-            chmod 600 .env
-            TARGET_PORT=$(grep '^PORT=' .env | cut -d= -f2- | tr -d ' ')
 
-            echo "[3/6] Memasang dependensi dan build..."
+            # Port dipertahankan saat redeploy agar nginx tidak berubah-ubah.
+            EXISTING_PORT=""
+            if [ -f .env ]; then
+              EXISTING_PORT=$(grep '^PORT=' .env | cut -d= -f2- | tr -d ' ' || true)
+            fi
+
+            if [ -n "$EXISTING_PORT" ] && pm2 describe be-tanakra >/dev/null 2>&1; then
+              TARGET_PORT="$EXISTING_PORT"
+              echo "Port sebelumnya dipertahankan: ${TARGET_PORT}"
+            else
+              # App lain di VPS sudah memakai port rendah. Tanakra mulai dari 3342.
+              TARGET_PORT=3342
+              while ss -tuln 2>/dev/null | grep -q ":${TARGET_PORT} " \
+                || netstat -tuln 2>/dev/null | grep -q ":${TARGET_PORT} " \
+                || lsof -i :${TARGET_PORT} >/dev/null 2>&1; do
+                TARGET_PORT=$((TARGET_PORT + 1))
+              done
+              echo "Port kosong terpilih: ${TARGET_PORT}"
+            fi
+
+            printf '%s\n' "$TANAKRA_ENV_FILE" > .env
+            if grep -q '^PORT=' .env; then
+              sed -i "s/^PORT=.*/PORT=${TARGET_PORT}/" .env
+            else
+              echo "PORT=${TARGET_PORT}" >> .env
+            fi
+            chmod 600 .env
+
+            echo "[4/8] Memeriksa database PostgreSQL..."
+            DB_HOST=$(grep '^DB_HOST=' .env | cut -d= -f2- | tr -d ' "' || true)
+            DB_PORT=$(grep '^DB_PORT=' .env | cut -d= -f2- | tr -d ' "' || true)
+            DB_USER=$(grep '^DB_USER=' .env | cut -d= -f2- | tr -d ' "' || true)
+            DB_PASS=$(grep '^DB_PASSWORD=' .env | cut -d= -f2- | tr -d ' "' || true)
+            DB_NAME=$(grep '^DB_DATABASE=' .env | cut -d= -f2- | tr -d ' "' || true)
+            DB_HOST="${DB_HOST:-127.0.0.1}"
+            DB_PORT="${DB_PORT:-5432}"
+            DB_USER="${DB_USER:-postgres}"
+            DB_NAME="${DB_NAME:-candelion_tanakra}"
+
+            echo "Database: ${DB_NAME} @ ${DB_HOST}:${DB_PORT} (user ${DB_USER})"
+            if ! PGPASSWORD="$DB_PASS" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" \
+              -tc "SELECT 1 FROM pg_database WHERE datname = '${DB_NAME}'" | grep -q 1; then
+              PGPASSWORD="$DB_PASS" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" \
+                -c "CREATE DATABASE \"${DB_NAME}\";"
+              echo "Database ${DB_NAME} dibuat."
+            else
+              echo "Database ${DB_NAME} sudah ada."
+            fi
+
+            if ! PGPASSWORD="$DB_PASS" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" \
+              -tc "SELECT 1 FROM pg_available_extensions WHERE name = 'postgis'" | grep -q 1; then
+              echo "::error::PostGIS belum tersedia di server PostgreSQL. Pasang postgresql-postgis terlebih dahulu."
+              exit 1
+            fi
+
+            echo "[5/8] Memasang dependensi dan build..."
             npm ci
             node ace build
             cp .env build/.env
+            mkdir -p build/tmp
             cd build
             npm ci --omit=dev
 
-            echo "[4/6] Menjalankan migrasi dan seeder..."
+            echo "[6/8] Menjalankan migrasi dan seeder..."
             node bin/console.js migration:run --force
-            node bin/console.js db:seed || echo "Seeder dilewati (sudah pernah dijalankan)."
+            node bin/console.js db:seed || echo "Seeder dilewati (kemungkinan sudah pernah dijalankan)."
 
-            echo "[5/6] Menjalankan PM2 'be-tanakra' di port ${TARGET_PORT}..."
+            echo "[7/8] Menjalankan PM2 'be-tanakra' di port ${TARGET_PORT}..."
             pm2 delete be-tanakra 2>/dev/null || true
             pm2 start bin/server.js --name "be-tanakra" --time
             pm2 save
 
-            echo "[6/6] Memeriksa layanan..."
+            echo "[8/8] Memasang reverse proxy nginx untuk ${DOMAIN}..."
+            cd "$APP_DIR"
+            mkdir -p /etc/nginx/sites-available /etc/nginx/sites-enabled
+            if [ ! -f "$NGINX_CONF" ]; then
+              sed "s|127.0.0.1:3333|127.0.0.1:${TARGET_PORT}|" \
+                docs/nginx-api-tanakra.conf > "$NGINX_CONF"
+            else
+              # Jangan menimpa blok SSL yang mungkin sudah ditambahkan certbot.
+              sed -i "s|proxy_pass http://127.0.0.1:[0-9]*;|proxy_pass http://127.0.0.1:${TARGET_PORT};|" "$NGINX_CONF"
+            fi
+            ln -sf "$NGINX_CONF" "/etc/nginx/sites-enabled/${DOMAIN}"
+            nginx -t
+            systemctl reload nginx
+
+            if [ ! -f "/etc/letsencrypt/live/${DOMAIN}/fullchain.pem" ] && command -v certbot >/dev/null 2>&1; then
+              echo "Menerbitkan sertifikat SSL untuk ${DOMAIN}..."
+              certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos \
+                -m "$CERTBOT_EMAIL" --redirect \
+                || echo "Certbot gagal. Pastikan DNS ${DOMAIN} sudah mengarah ke VPS dan port 80 terbuka."
+              nginx -t && systemctl reload nginx || true
+            fi
+
+            echo "Memeriksa layanan..."
             sleep 2
-            curl -s "http://127.0.0.1:${TARGET_PORT}/" || (echo "Gagal. Log PM2:" && pm2 logs be-tanakra --lines 20 --nostream)
+            curl -s "http://127.0.0.1:${TARGET_PORT}/" \
+              || (echo "Health check lokal gagal. Log PM2:" && pm2 logs be-tanakra --lines 20 --nostream)
+            curl -s "https://${DOMAIN}/" \
+              || echo "Health check publik gagal. Periksa DNS/SSL jika ini deploy pertama."
 
             echo "Deployment Tanakra selesai."
