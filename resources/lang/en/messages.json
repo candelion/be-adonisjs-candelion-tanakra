@@ -86,5 +86,18 @@
     "created": "Document uploaded.",
     "updated": "Document updated.",
     "deleted": "Document deleted."
+  },
+  "surveys": {
+    "not_found": "Survey not found.",
+    "invalid_status": "The survey status is not recognized.",
+    "surveyor_not_found": "The selected surveyor is inactive or does not have the surveyor role.",
+    "created": "Survey created.",
+    "updated": "Survey updated.",
+    "deleted": "Survey deleted."
+  },
+  "legalities": {
+    "land_not_found": "Land parcel not found.",
+    "invalid_status": "The BPN status is not recognized.",
+    "updated": "BPN legality saved."
   }
 }

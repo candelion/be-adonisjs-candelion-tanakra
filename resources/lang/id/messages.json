@@ -86,5 +86,18 @@
     "created": "Dokumen berhasil diunggah.",
     "updated": "Dokumen berhasil diperbarui.",
     "deleted": "Dokumen berhasil dihapus."
+  },
+  "surveys": {
+    "not_found": "Survei tidak ditemukan.",
+    "invalid_status": "Status survei tidak dikenali.",
+    "surveyor_not_found": "Surveyor yang dipilih tidak aktif atau tidak memiliki peran surveyor.",
+    "created": "Survei berhasil dibuat.",
+    "updated": "Survei berhasil diperbarui.",
+    "deleted": "Survei berhasil dihapus."
+  },
+  "legalities": {
+    "land_not_found": "Bidang tanah tidak ditemukan.",
+    "invalid_status": "Status BPN tidak dikenali.",
+    "updated": "Legalitas BPN berhasil disimpan."
   }
 }

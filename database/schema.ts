@@ -104,6 +104,74 @@ export class DocumentSchema extends BaseModel {
   declare uploadedBy: string | null
 }
 
+export class LandLegalitySchema extends BaseModel {
+  static $columns = ['bpnNotes', 'bpnStatus', 'certificateDate', 'certificateNumber', 'certificateOwnerName', 'certificateType', 'createdAt', 'createdBy', 'landBookNumber', 'landId', 'projectId', 'registeredAreaM2', 'updatedAt', 'updatedBy'] as const
+  $columns = LandLegalitySchema.$columns
+  @column()
+  declare bpnNotes: string | null
+  @column()
+  declare bpnStatus: any
+  @column.date()
+  declare certificateDate: DateTime | null
+  @column()
+  declare certificateNumber: string | null
+  @column()
+  declare certificateOwnerName: string | null
+  @column()
+  declare certificateType: any | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdBy: string | null
+  @column()
+  declare landBookNumber: string | null
+  @column({ isPrimary: true })
+  declare landId: string
+  @column()
+  declare projectId: string
+  @column({ columnName: 'registered_area_m2' })
+  declare registeredAreaM2: string | null
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare updatedBy: string | null
+}
+
+export class LandSurveySchema extends BaseModel {
+  static $columns = ['completedAt', 'createdAt', 'createdBy', 'deletedAt', 'findings', 'id', 'landId', 'leadSurveyorId', 'measuredAreaM2', 'method', 'notes', 'projectId', 'scheduledAt', 'status', 'updatedAt'] as const
+  $columns = LandSurveySchema.$columns
+  @column.date()
+  declare completedAt: DateTime | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare createdBy: string | null
+  @column.dateTime()
+  declare deletedAt: DateTime | null
+  @column()
+  declare findings: string | null
+  @column({ isPrimary: true })
+  declare id: string
+  @column()
+  declare landId: string
+  @column()
+  declare leadSurveyorId: string | null
+  @column({ columnName: 'measured_area_m2' })
+  declare measuredAreaM2: string | null
+  @column()
+  declare method: any
+  @column()
+  declare notes: string | null
+  @column()
+  declare projectId: string
+  @column.date()
+  declare scheduledAt: DateTime | null
+  @column()
+  declare status: any
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
 export class LandSchema extends BaseModel {
   static $columns = ['address', 'areaM2', 'code', 'createdAt', 'createdBy', 'deletedAt', 'geometry', 'id', 'notes', 'ownerName', 'projectId', 'status', 'updatedAt', 'zoneId'] as const
   $columns = LandSchema.$columns

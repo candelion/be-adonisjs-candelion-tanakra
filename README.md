@@ -42,6 +42,12 @@ Pemeriksaan kesiapan: `GET http://localhost:3333/` menampilkan status database d
   kunci membuat dokumen lama tidak dapat dibaca.
 - Batas unggah dokumen 50 MB (PDF/JPG/PNG). Pastikan reverse proxy memakai
   `client_max_body_size` minimal 55 MB (lihat `docs/nginx-api-tanakra.conf`).
+- Survei lapangan dicatat per bidang melalui `/api/v1/surveys` (status, metode, jadwal,
+  surveyor penanggung jawab, luas hasil ukur, dan temuan). Pilihan surveyor aktif tersedia di
+  `GET /api/v1/surveys/surveyors`.
+- Legalitas BPN disimpan satu baris per bidang dan dibaca lewat `GET /api/v1/legalities`
+  (seluruh bidang, termasuk yang belum punya catatan) atau
+  `GET /api/v1/lands/:landId/legality`. Penyimpanan memakai `PUT /api/v1/lands/:landId/legality`.
 
 ## Otentikasi dan keamanan
 

@@ -22,6 +22,8 @@ const ZonesController = () => import('#controllers/zones_controller')
 const LandsController = () => import('#controllers/lands_controller')
 const GeoController = () => import('#controllers/geo_controller')
 const DocumentsController = () => import('#controllers/documents_controller')
+const SurveysController = () => import('#controllers/surveys_controller')
+const LegalitiesController = () => import('#controllers/legalities_controller')
 
 /**
  * Pemeriksaan kesiapan layanan. Dipakai sebagai smoke test setelah deploy.
@@ -180,6 +182,37 @@ router
         router
           .delete('documents/:id', [DocumentsController, 'destroy'])
           .use(middleware.permission({ module: 'documents', action: 'delete' }))
+
+        // Survei lapangan
+        router
+          .get('surveys/surveyors', [SurveysController, 'surveyors'])
+          .use(middleware.permission({ module: 'surveys', action: 'view' }))
+        router
+          .get('surveys', [SurveysController, 'index'])
+          .use(middleware.permission({ module: 'surveys', action: 'view' }))
+        router
+          .post('surveys', [SurveysController, 'store'])
+          .use(middleware.permission({ module: 'surveys', action: 'create' }))
+        router
+          .get('surveys/:id', [SurveysController, 'show'])
+          .use(middleware.permission({ module: 'surveys', action: 'view' }))
+        router
+          .patch('surveys/:id', [SurveysController, 'update'])
+          .use(middleware.permission({ module: 'surveys', action: 'update' }))
+        router
+          .delete('surveys/:id', [SurveysController, 'destroy'])
+          .use(middleware.permission({ module: 'surveys', action: 'delete' }))
+
+        // Legalitas BPN
+        router
+          .get('legalities', [LegalitiesController, 'index'])
+          .use(middleware.permission({ module: 'legal', action: 'view' }))
+        router
+          .get('lands/:landId/legality', [LegalitiesController, 'show'])
+          .use(middleware.permission({ module: 'legal', action: 'view' }))
+        router
+          .put('lands/:landId/legality', [LegalitiesController, 'upsert'])
+          .use(middleware.permission({ module: 'legal', action: 'update' }))
 
         // Administrasi: pengguna
         router
