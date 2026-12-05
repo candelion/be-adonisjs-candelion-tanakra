@@ -61,6 +61,49 @@ export class CompanyProfileSchema extends BaseModel {
   declare website: string | null
 }
 
+export class DocumentSchema extends BaseModel {
+  static $columns = ['category', 'checksumSha256', 'createdAt', 'deletedAt', 'documentNumber', 'encryptionIv', 'encryptionTag', 'fileName', 'id', 'issuedAt', 'issuer', 'landId', 'mimeType', 'projectId', 'sizeBytes', 'storageKey', 'title', 'updatedAt', 'uploadedBy'] as const
+  $columns = DocumentSchema.$columns
+  @column()
+  declare category: any
+  @column({ columnName: 'checksum_sha256' })
+  declare checksumSha256: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare deletedAt: DateTime | null
+  @column()
+  declare documentNumber: string | null
+  @column()
+  declare encryptionIv: string
+  @column()
+  declare encryptionTag: string
+  @column()
+  declare fileName: string
+  @column({ isPrimary: true })
+  declare id: string
+  @column.date()
+  declare issuedAt: DateTime | null
+  @column()
+  declare issuer: string | null
+  @column()
+  declare landId: string
+  @column()
+  declare mimeType: string
+  @column()
+  declare projectId: string
+  @column()
+  declare sizeBytes: bigint | number
+  @column()
+  declare storageKey: string
+  @column()
+  declare title: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare uploadedBy: string | null
+}
+
 export class LandSchema extends BaseModel {
   static $columns = ['address', 'areaM2', 'code', 'createdAt', 'createdBy', 'deletedAt', 'geometry', 'id', 'notes', 'ownerName', 'projectId', 'status', 'updatedAt', 'zoneId'] as const
   $columns = LandSchema.$columns

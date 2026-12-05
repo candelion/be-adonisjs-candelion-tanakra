@@ -71,5 +71,20 @@
     "invalid_zone": "The TM-3 zone must be between {min} and {max}.",
     "invalid_coordinate": "The provided coordinate is invalid.",
     "conversion_failed": "The TM-3 coordinate could not be converted."
+  },
+  "documents": {
+    "not_found": "Document not found.",
+    "invalid_category": "The document category is not recognized.",
+    "file_required": "A document file is required.",
+    "invalid_file": "The document file is invalid: {reason}.",
+    "unsupported_type": "Unsupported file type. Use PDF, JPG, or PNG.",
+    "file_missing": "The document file is missing from storage. Contact the administrator.",
+    "decrypt_failed": "The document file could not be decrypted. The encryption key may not match.",
+    "checksum_failed": "The document file is corrupted or was modified after upload.",
+    "encryption_key_missing": "The document encryption key is not configured on the server.",
+    "encryption_key_invalid": "The document encryption key is invalid; it must be 32 bytes (base64 or 64-character hex).",
+    "created": "Document uploaded.",
+    "updated": "Document updated.",
+    "deleted": "Document deleted."
   }
 }

@@ -50,6 +50,9 @@ export default await Env.create(new URL('../', import.meta.url), {
   R2_ENDPOINT: Env.schema.string.optional(),
   R2_PUBLIC_URL: Env.schema.string.optional(),
 
+  // Kunci enkripsi dokumen di sisi aplikasi (32 byte, base64 atau hex 64 karakter).
+  DOCUMENT_ENCRYPTION_KEY: Env.schema.string.optional(),
+
   // Akun admin awal (dipakai seeder; tidak disimpan di kode)
   ADMIN_EMAIL: Env.schema.string.optional({ format: 'email' }),
   ADMIN_PASSWORD: Env.schema.string.optional(),

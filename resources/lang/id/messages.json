@@ -71,5 +71,20 @@
     "invalid_zone": "Zona TM-3 harus antara {min} dan {max}.",
     "invalid_coordinate": "Koordinat yang diberikan tidak valid.",
     "conversion_failed": "Koordinat TM-3 tidak dapat dikonversi."
+  },
+  "documents": {
+    "not_found": "Dokumen tidak ditemukan.",
+    "invalid_category": "Kategori dokumen tidak dikenali.",
+    "file_required": "Berkas dokumen wajib diunggah.",
+    "invalid_file": "Berkas dokumen tidak valid: {reason}.",
+    "unsupported_type": "Jenis berkas tidak didukung. Gunakan PDF, JPG, atau PNG.",
+    "file_missing": "Berkas dokumen tidak ditemukan di penyimpanan. Hubungi administrator.",
+    "decrypt_failed": "Berkas dokumen gagal didekripsi. Kunci enkripsi mungkin tidak cocok.",
+    "checksum_failed": "Berkas dokumen rusak atau berubah setelah diunggah.",
+    "encryption_key_missing": "Kunci enkripsi dokumen belum diatur pada server.",
+    "encryption_key_invalid": "Kunci enkripsi dokumen tidak valid; harus 32 byte (base64 atau hex 64 karakter).",
+    "created": "Dokumen berhasil diunggah.",
+    "updated": "Dokumen berhasil diperbarui.",
+    "deleted": "Dokumen berhasil dihapus."
   }
 }

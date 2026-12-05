@@ -21,6 +21,7 @@ const ProjectsController = () => import('#controllers/projects_controller')
 const ZonesController = () => import('#controllers/zones_controller')
 const LandsController = () => import('#controllers/lands_controller')
 const GeoController = () => import('#controllers/geo_controller')
+const DocumentsController = () => import('#controllers/documents_controller')
 
 /**
  * Pemeriksaan kesiapan layanan. Dipakai sebagai smoke test setelah deploy.
@@ -159,6 +160,26 @@ router
         router
           .post('geo/wgs84/to-tm3', [GeoController, 'wgs84ToTm3'])
           .use(middleware.permission({ module: 'lands', action: 'view' }))
+
+        // Dokumen bidang tanah (berkas terenkripsi di storage privat)
+        router
+          .get('documents', [DocumentsController, 'index'])
+          .use(middleware.permission({ module: 'documents', action: 'view' }))
+        router
+          .post('documents', [DocumentsController, 'store'])
+          .use(middleware.permission({ module: 'documents', action: 'create' }))
+        router
+          .get('documents/:id/download', [DocumentsController, 'download'])
+          .use(middleware.permission({ module: 'documents', action: 'view' }))
+        router
+          .get('documents/:id', [DocumentsController, 'show'])
+          .use(middleware.permission({ module: 'documents', action: 'view' }))
+        router
+          .patch('documents/:id', [DocumentsController, 'update'])
+          .use(middleware.permission({ module: 'documents', action: 'update' }))
+        router
+          .delete('documents/:id', [DocumentsController, 'destroy'])
+          .use(middleware.permission({ module: 'documents', action: 'delete' }))
 
         // Administrasi: pengguna
         router
