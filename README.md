@@ -85,6 +85,10 @@ Secret GitHub yang wajib diisi: `VPS_HOST`, `VPS_USERNAME`, `VPS_PASSWORD`,
 `VPS_PORT`, dan `TANAKRA_ENV_FILE` (isi file `deploy-tanakra.env`). `CERTBOT_EMAIL`
 opsional. Jangan commit file environment produksi.
 
+Workflow juga memasang alias health check `https://hiwayapi.com/api-tanakra`
+(menampilkan `status: connected`). Login aplikasi tetap memakai subdomain
+`api-tanakra.candelion.co.id` agar cookie sesi `SameSite=Strict` tetap terkirim.
+
 ## Struktur
 
 ```

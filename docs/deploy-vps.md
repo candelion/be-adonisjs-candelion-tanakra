@@ -76,6 +76,27 @@ Template ada di `docs/nginx-api-tanakra.conf`. Workflow menyalinnya ke:
 lalu membuat symlink di `sites-enabled`. Pada redeploy, workflow hanya
 memperbarui baris `proxy_pass` agar blok SSL dari Certbot tidak tertimpa.
 
+## Alias status di hiwayapi.com
+
+Workflow juga menjalankan `scripts/setup_nginx_tanakra.py` untuk menambahkan:
+
+```
+https://hiwayapi.com/api-tanakra
+```
+
+ke server block `hiwayapi.com` yang sudah ada. URL ini meneruskan ke root backend,
+sehingga menampilkan status:
+
+```json
+{ "status": "connected", "database": "connected", "postgis": "enabled" }
+```
+
+Alias ini untuk health check/monitoring. **Login aplikasi tetap memakai**
+`https://api-tanakra.candelion.co.id/api/v1`, karena cookie sesi memakai
+`SameSite=Strict` dan harus berada di domain yang sama dengan frontend
+(`candelion.co.id`). Memindahkan API ke `hiwayapi.com` akan membuat cookie tidak
+terkirim di banyak browser dan login gagal.
+
 ## Setelah deploy
 
 - Cek kesehatan: `https://api-tanakra.candelion.co.id/`.

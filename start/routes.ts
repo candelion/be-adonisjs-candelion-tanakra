@@ -55,11 +55,18 @@ router.get('/', async () => {
     database = 'disconnected'
   }
 
+  const ready = database === 'connected' && postgis === 'enabled'
+
   return {
     name: 'Tanakra API',
+    status: ready ? 'connected' : 'degraded',
+    message: ready
+      ? 'Tanakra API terhubung. Database dan PostGIS aktif.'
+      : 'Tanakra API berjalan, tetapi database atau PostGIS belum siap.',
     version: '0.1.0',
     database,
     postgis,
+    timestamp: new Date().toISOString(),
     openapi: '/api/v1/openapi.yaml',
   }
 })

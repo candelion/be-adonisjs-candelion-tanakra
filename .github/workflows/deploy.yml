@@ -40,6 +40,7 @@ jobs:
             command -v pm2 >/dev/null 2>&1 || npm install -g pm2
             command -v psql >/dev/null 2>&1 || { echo "::error::psql tidak ditemukan."; exit 1; }
             command -v nginx >/dev/null 2>&1 || { echo "::error::nginx tidak ditemukan."; exit 1; }
+            command -v python3 >/dev/null 2>&1 || { echo "::error::python3 tidak ditemukan."; exit 1; }
 
             APP_DIR="/root/be-adonisjs-tanakra"
             DOMAIN="api-tanakra.candelion.co.id"
@@ -159,11 +160,18 @@ jobs:
               nginx -t && systemctl reload nginx || true
             fi
 
+            echo "Memasang alias status https://hiwayapi.com/api-tanakra ..."
+            TARGET_PORT="$TARGET_PORT" python3 scripts/setup_nginx_tanakra.py
+            nginx -t
+            systemctl reload nginx
+
             echo "Memeriksa layanan..."
             sleep 2
             curl -s "http://127.0.0.1:${TARGET_PORT}/" \
               || (echo "Health check lokal gagal. Log PM2:" && pm2 logs be-tanakra --lines 20 --nostream)
             curl -s "https://${DOMAIN}/" \
               || echo "Health check publik gagal. Periksa DNS/SSL jika ini deploy pertama."
+            curl -s "https://hiwayapi.com/api-tanakra" \
+              || echo "Alias https://hiwayapi.com/api-tanakra gagal. Periksa konfigurasi nginx hiwayapi.com."
 
             echo "Deployment Tanakra selesai."
