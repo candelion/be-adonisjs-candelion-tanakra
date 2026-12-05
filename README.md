@@ -18,13 +18,30 @@ Backend membutuhkan **Node.js 24**. Di mesin ini Node 24 terpasang lewat Homebre
 ```bash
 export PATH="/opt/homebrew/opt/node@24/bin:$PATH"   # atau sesuai lokasi node 24 Anda
 npm install
-cp .env.example .env          # lalu isi APP_KEY, DB_*, dan ADMIN_*
+cp .env.example .env          # lalu isi APP_KEY, DB_*, ADMIN_*, R2, dan DOCUMENT_ENCRYPTION_KEY
 node ace migration:run
 node ace db:seed              # membuat katalog hak akses dan akun admin
 npm run dev
 ```
 
 Pemeriksaan kesiapan: `GET http://localhost:3333/` menampilkan status database dan PostGIS.
+
+## Peta bidang dan dokumen
+
+- Batas bidang disimpan sebagai `geometry(MultiPolygon, 4326)` dan dihitung dengan PostGIS.
+  Simpan bidang yang tumpang tindih ditolak (`409 E_LAND_OVERLAP`) dengan daftar bidang yang bentrok.
+- Impor/ekspor GeoJSON tersedia lewat `POST /api/v1/lands/import` dan
+  `GET /api/v1/lands/export`. Batas unggahan JSON 10 MB.
+- Konversi koordinat TM-3 BPN tersedia lewat `POST /api/v1/geo/tm3/to-wgs84` dan
+  `POST /api/v1/geo/wgs84/to-tm3` (zona 1–16, pusat 94,5° BT + 3° per zona).
+- Dokumen disimpan di bucket R2 **privat**. Berkas dienkripsi AES-256-GCM di backend sebelum
+  diunggah; database hanya menyimpan metadata, kunci storage, IV, tag, dan checksum.
+  Unduhan melewati backend, didekripsi di memori, dan dicatat sebagai `document.downloaded`.
+- `DOCUMENT_ENCRYPTION_KEY` wajib 32 byte (base64 atau hex 64 karakter). Buat dengan
+  `openssl rand -base64 32`. Kunci yang sama harus dipakai semua instance backend; mengganti
+  kunci membuat dokumen lama tidak dapat dibaca.
+- Batas unggah dokumen 50 MB (PDF/JPG/PNG). Pastikan reverse proxy memakai
+  `client_max_body_size` minimal 55 MB (lihat `docs/nginx-api-tanakra.conf`).
 
 ## Otentikasi dan keamanan
 
