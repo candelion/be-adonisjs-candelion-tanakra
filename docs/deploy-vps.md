@@ -45,6 +45,15 @@ Opsional:
 (berisi APP_KEY, kredensial DB, R2, kunci enkripsi dokumen, dan akun admin awal).
 File itu **tidak boleh di-commit**.
 
+## Mode demo perusahaan
+
+Untuk demo, `deploy-tanakra.env` memuat `DEMO_SEED=true`. Saat seeder berjalan,
+akun demo dan data lintas modul dibuat otomatis (lihat `docs/demo.md`). Frontend
+menampilkan pintasan lima peran bila `NEXT_PUBLIC_DEMO_MODE=true`.
+
+Setelah demo selesai, set `DEMO_SEED=false` dan `NEXT_PUBLIC_DEMO_MODE=false`,
+lalu hapus data demo dari database demo sebelum dipakai produksi nyata.
+
 ## DNS dan SSL
 
 Sebelum deploy pertama, arahkan:

@@ -9,6 +9,7 @@
 
 import router from '@adonisjs/core/services/router'
 import db from '@adonisjs/lucid/services/db'
+import env from '#start/env'
 import { middleware } from '#start/kernel'
 
 const AuthController = () => import('#controllers/auth_controller')
@@ -70,7 +71,8 @@ router
     router.post('auth/login', [AuthController, 'login']).use(
       middleware.rateLimit({
         keyPrefix: 'auth_login',
-        maxRequests: 10,
+        // Demo perusahaan sering berpindah peran. Tetap dibatasi, tetapi lebih longgar.
+        maxRequests: env.get('DEMO_SEED') === true ? 60 : 10,
         windowSeconds: 300,
       })
     )

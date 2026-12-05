@@ -56,4 +56,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   // Akun admin awal (dipakai seeder; tidak disimpan di kode)
   ADMIN_EMAIL: Env.schema.string.optional({ format: 'email' }),
   ADMIN_PASSWORD: Env.schema.string.optional(),
+
+  // Isi data demo lintas modul saat `db:seed` (matikan di produksi nyata).
+  DEMO_SEED: Env.schema.boolean.optional(),
 })

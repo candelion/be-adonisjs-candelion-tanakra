@@ -68,6 +68,12 @@ Pemeriksaan kesiapan: `GET http://localhost:3333/` menampilkan status database d
   `middleware.permission({ module, action })`.
 - Endpoint login dibatasi 10 percobaan per 5 menit per alamat IP.
 
+## Mode demo perusahaan
+
+Data demo lintas modul disediakan oleh `database/seeders/demo_seeder.ts` dan hanya
+dijalankan bila `DEMO_SEED=true`. Akun demo, alur presentasi, dan cara mematikan
+mode demo dijelaskan di [`docs/demo.md`](docs/demo.md).
+
 ## Deploy ke VPS
 
 Panduan lengkap ada di [`docs/deploy-vps.md`](docs/deploy-vps.md). Workflow

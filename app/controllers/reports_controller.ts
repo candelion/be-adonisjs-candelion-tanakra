@@ -42,42 +42,73 @@ export default class ReportsController {
         'SELECT status, COUNT(*) AS total FROM projects WHERE deleted_at IS NULL GROUP BY status'
       ),
       rows<StatusAreaRow>(
-        `SELECT status, COUNT(*) AS total, COALESCE(SUM(area_m2), 0) AS area
-         FROM lands WHERE deleted_at IS NULL GROUP BY status`
+        `SELECT l.status, COUNT(*) AS total, COALESCE(SUM(l.area_m2), 0) AS area
+         FROM lands l
+         INNER JOIN projects p ON p.id = l.project_id AND p.deleted_at IS NULL
+         WHERE l.deleted_at IS NULL
+         GROUP BY l.status`
       ),
-      rows<CountRow>('SELECT COUNT(*) AS total FROM documents WHERE deleted_at IS NULL'),
-      rows<{ issued: string; not_registered: string }>(
+      rows<CountRow>(
+        `SELECT COUNT(*) AS total
+         FROM documents d
+         INNER JOIN lands l ON l.id = d.land_id AND l.deleted_at IS NULL
+         INNER JOIN projects p ON p.id = l.project_id AND p.deleted_at IS NULL
+         WHERE d.deleted_at IS NULL`
+      ),
+      rows<{ issued: string; in_progress: string; not_registered: string }>(
         `SELECT
            COUNT(*) FILTER (WHERE g.bpn_status = 'certificate_issued') AS issued,
-           COUNT(*) FILTER (WHERE g.bpn_status = 'not_registered') AS not_registered
-         FROM land_legalities g
-         INNER JOIN lands l ON l.id = g.land_id AND l.deleted_at IS NULL`
+           COUNT(*) FILTER (WHERE g.bpn_status IN ('application', 'measurement', 'verification')) AS in_progress,
+           COUNT(*) FILTER (WHERE g.land_id IS NULL OR g.bpn_status = 'not_registered') AS not_registered
+         FROM lands l
+         INNER JOIN projects p ON p.id = l.project_id AND p.deleted_at IS NULL
+         LEFT JOIN land_legalities g ON g.land_id = l.id
+         WHERE l.deleted_at IS NULL`
       ),
       rows<{ status: string; total: string }>(
-        'SELECT status, COUNT(*) AS total FROM land_surveys WHERE deleted_at IS NULL GROUP BY status'
+        `SELECT s.status, COUNT(*) AS total
+         FROM land_surveys s
+         INNER JOIN lands l ON l.id = s.land_id AND l.deleted_at IS NULL
+         INNER JOIN projects p ON p.id = s.project_id AND p.deleted_at IS NULL
+         WHERE s.deleted_at IS NULL
+         GROUP BY s.status`
       ),
       rows<MoneyRow>(
-        `SELECT COUNT(*) AS total, COALESCE(SUM(approved_value), 0) AS amount
-         FROM land_valuations WHERE deleted_at IS NULL AND status = 'approved'`
+        `SELECT COUNT(*) AS total, COALESCE(SUM(v.approved_value), 0) AS amount
+         FROM land_valuations v
+         INNER JOIN lands l ON l.id = v.land_id AND l.deleted_at IS NULL
+         INNER JOIN projects p ON p.id = v.project_id AND p.deleted_at IS NULL
+         WHERE v.deleted_at IS NULL AND v.status = 'approved'`
       ),
       rows<MoneyRow>(
-        `SELECT COUNT(*) AS total, COALESCE(SUM(agreed_amount), 0) AS amount
-         FROM land_negotiations WHERE deleted_at IS NULL AND status = 'agreed'`
+        `SELECT COUNT(*) AS total, COALESCE(SUM(n.agreed_amount), 0) AS amount
+         FROM land_negotiations n
+         INNER JOIN lands l ON l.id = n.land_id AND l.deleted_at IS NULL
+         INNER JOIN projects p ON p.id = n.project_id AND p.deleted_at IS NULL
+         WHERE n.deleted_at IS NULL AND n.status = 'agreed'`
       ),
       rows<MoneyRow>(
-        `SELECT COUNT(*) AS total, COALESCE(SUM(amount), 0) AS amount
-         FROM land_payments WHERE deleted_at IS NULL AND status = 'paid'`
+        `SELECT COUNT(*) AS total, COALESCE(SUM(pay.amount), 0) AS amount
+         FROM land_payments pay
+         INNER JOIN lands l ON l.id = pay.land_id AND l.deleted_at IS NULL
+         INNER JOIN projects p ON p.id = pay.project_id AND p.deleted_at IS NULL
+         WHERE pay.deleted_at IS NULL AND pay.status = 'paid'`
       ),
       rows<MoneyRow>(
-        `SELECT COUNT(*) AS total, COALESCE(SUM(amount), 0) AS amount
-         FROM land_payments WHERE deleted_at IS NULL AND status IN ('planned', 'approved')`
+        `SELECT COUNT(*) AS total, COALESCE(SUM(pay.amount), 0) AS amount
+         FROM land_payments pay
+         INNER JOIN lands l ON l.id = pay.land_id AND l.deleted_at IS NULL
+         INNER JOIN projects p ON p.id = pay.project_id AND p.deleted_at IS NULL
+         WHERE pay.deleted_at IS NULL AND pay.status IN ('planned', 'approved')`
       ),
       rows<{ open: string; in_progress: string; critical: string }>(
         `SELECT
-           COUNT(*) FILTER (WHERE status = 'open') AS open,
-           COUNT(*) FILTER (WHERE status = 'in_progress') AS in_progress,
-           COUNT(*) FILTER (WHERE status = 'open' AND severity IN ('high', 'critical')) AS critical
-         FROM land_issues WHERE deleted_at IS NULL`
+           COUNT(*) FILTER (WHERE i.status = 'open') AS open,
+           COUNT(*) FILTER (WHERE i.status = 'in_progress') AS in_progress,
+           COUNT(*) FILTER (WHERE i.status = 'open' AND i.severity IN ('high', 'critical')) AS critical
+         FROM land_issues i
+         INNER JOIN projects p ON p.id = i.project_id AND p.deleted_at IS NULL
+         WHERE i.deleted_at IS NULL`
       ),
     ])
 
@@ -111,6 +142,7 @@ export default class ReportsController {
         documents: { total: Number(documentRows[0]?.total ?? 0) },
         legalities: {
           certificateIssued: Number(legalityRows[0]?.issued ?? 0),
+          inProgress: Number(legalityRows[0]?.in_progress ?? 0),
           notRegistered: Number(legalityRows[0]?.not_registered ?? 0),
         },
         surveys: {
