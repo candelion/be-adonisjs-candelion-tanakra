@@ -126,6 +126,40 @@ jobs:
                 -At -c "SHOW server_version" | cut -d. -f1 | tr -d ' ')
               echo "PostgreSQL major: ${PG_MAJOR}"
 
+              # Run yang dibatalkan bisa meninggalkan apt-get menggantung dan
+              # memegang lock dpkg. Bersihkan hanya jika pemegangnya apt/dpkg.
+              LOCK_PID=""
+              if command -v fuser >/dev/null 2>&1; then
+                LOCK_PID=$(fuser /var/lib/dpkg/lock-frontend 2>/dev/null | awk '{print $1}' || true)
+              fi
+              if [ -z "$LOCK_PID" ] && command -v lsof >/dev/null 2>&1; then
+                LOCK_PID=$(lsof -t /var/lib/dpkg/lock-frontend 2>/dev/null | head -1 || true)
+              fi
+              if [ -n "$LOCK_PID" ]; then
+                echo "Lock dpkg dipegang PID ${LOCK_PID}: $(ps -p "$LOCK_PID" -o cmd= || true)"
+                if ps -p "$LOCK_PID" -o cmd= | grep -Eq 'apt-get|apt |dpkg'; then
+                  echo "Menghentikan proses apt/dpkg yang menggantung dari deploy sebelumnya..."
+                  kill -TERM "$LOCK_PID" 2>/dev/null || true
+                  sleep 3
+                  if kill -0 "$LOCK_PID" 2>/dev/null; then
+                    kill -KILL "$LOCK_PID" 2>/dev/null || true
+                    sleep 2
+                  fi
+                  if kill -0 "$LOCK_PID" 2>/dev/null; then
+                    echo "::error::Proses apt/dpkg masih hidup; lock tidak dihapus."
+                    exit 1
+                  fi
+                  rm -f /var/lib/dpkg/lock-frontend /var/lib/dpkg/lock /var/cache/apt/archives/lock
+                  DEBIAN_FRONTEND=noninteractive timeout 300 dpkg --configure -a || true
+                else
+                  echo "Lock dipegang proses non-apt; menunggu maksimal 60 detik..."
+                  for _ in $(seq 1 12); do
+                    if ! kill -0 "$LOCK_PID" 2>/dev/null; then break; fi
+                    sleep 5
+                  done
+                fi
+              fi
+
               if command -v apt-get >/dev/null 2>&1; then
                 # Mirror Cloudeka di VPS ini sering macet. Pakai archive resmi Ubuntu
                 # lewat source list sementara agar tidak mengubah sources utama.
