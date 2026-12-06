@@ -59,8 +59,9 @@ Pemeriksaan kesiapan: `GET http://localhost:3333/` menampilkan status database d
 
 ## Otentikasi dan keamanan
 
-- Login memakai **sesi cookie HttpOnly, Secure (produksi), SameSite=Strict**. Token tidak pernah
-  disimpan di browser.
+- Login memakai **sesi cookie HttpOnly, Secure (produksi)**. `SameSite` diatur lewat
+  `SESSION_SAME_SITE` (default `strict`; `none` untuk API lintas domain seperti
+  `hiwayapi.com`). Token tidak pernah disimpan di browser.
 - Umur sesi absolut diatur oleh `SESSION_LIFETIME_HOURS` (default 8 jam).
 - Setiap permintaan yang mengubah data wajib membawa header `Origin` dari frontend yang
   diizinkan (`CORS_ORIGIN`, `FRONTEND_URL`) sebagai perlindungan CSRF.
@@ -86,8 +87,10 @@ Secret GitHub yang wajib diisi: `VPS_HOST`, `VPS_USERNAME`, `VPS_PASSWORD`,
 opsional. Jangan commit file environment produksi.
 
 Workflow juga memasang alias health check `https://hiwayapi.com/api-tanakra`
-(menampilkan `status: connected`). Login aplikasi tetap memakai subdomain
-`api-tanakra.candelion.co.id` agar cookie sesi `SameSite=Strict` tetap terkirim.
+(menampilkan `status: connected`). Frontend produksi saat ini memakai alias tersebut
+sebagai API (`NEXT_PUBLIC_API_URL=https://hiwayapi.com/api-tanakra/api/v1`) dengan
+`SESSION_SAME_SITE=none`; API tetap memeriksa header `Origin`. Alternatif same-site
+`api-tanakra.candelion.co.id` didokumentasikan di `docs/deploy-vps.md`.
 
 ## Struktur
 

@@ -91,17 +91,29 @@ sehingga menampilkan status:
 { "status": "connected", "database": "connected", "postgis": "enabled" }
 ```
 
-Alias ini untuk health check/monitoring. **Login aplikasi tetap memakai**
-`https://api-tanakra.candelion.co.id/api/v1`, karena cookie sesi memakai
-`SameSite=Strict` dan harus berada di domain yang sama dengan frontend
-(`candelion.co.id`). Memindahkan API ke `hiwayapi.com` akan membuat cookie tidak
-terkirim di banyak browser dan login gagal.
+Saat ini frontend produksi memakai alias tersebut sebagai API:
+
+```dotenv
+NEXT_PUBLIC_API_URL=https://hiwayapi.com/api-tanakra/api/v1
+SESSION_SAME_SITE=none
+```
+
+Cookie tetap `HttpOnly; Secure`, dan API tetap memeriksa header `Origin`. Karena
+frontend (`tanakra.candelion.co.id`) dan API (`hiwayapi.com`) berbeda domain,
+browser harus mengizinkan cookie pihak ketiga. Jika ingin mode yang lebih ketat:
+
+1. Tambahkan A record `api-tanakra.candelion.co.id` → IP VPS.
+2. Jalankan ulang deploy agar Certbot menerbitkan SSL.
+3. Set `SESSION_SAME_SITE=strict`.
+4. Ubah `NEXT_PUBLIC_API_URL` ke `https://api-tanakra.candelion.co.id/api/v1`.
+5. Deploy ulang frontend.
 
 ## Setelah deploy
 
-- Cek kesehatan: `https://api-tanakra.candelion.co.id/`.
+- Cek kesehatan: `https://hiwayapi.com/api-tanakra`.
 - Login admin memakai `ADMIN_EMAIL` dan `ADMIN_PASSWORD` dari `deploy-tanakra.env`.
-- Pastikan frontend memakai `NEXT_PUBLIC_API_URL=https://api-tanakra.candelion.co.id/api/v1`.
+- Frontend produksi memakai `NEXT_PUBLIC_API_URL=https://hiwayapi.com/api-tanakra/api/v1`
+  dengan `SESSION_SAME_SITE=none`. Alternatif same-site ada di bagian alias di atas.
 - Jangan mengganti `DOCUMENT_ENCRYPTION_KEY` setelah ada dokumen; dokumen lama
   tidak akan dapat didekripsi.
 
