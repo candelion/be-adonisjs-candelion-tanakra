@@ -121,8 +121,26 @@ jobs:
 
             if ! PGPASSWORD="$DB_PASS" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" \
               -tc "SELECT 1 FROM pg_available_extensions WHERE name = 'postgis'" | grep -q 1; then
-              echo "::error::PostGIS belum tersedia di server PostgreSQL. Pasang postgresql-postgis terlebih dahulu."
-              exit 1
+              echo "PostGIS belum tersedia. Memasang paket PostGIS..."
+              PG_MAJOR=$(PGPASSWORD="$DB_PASS" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" \
+                -At -c "SHOW server_version" | cut -d. -f1 | tr -d ' ')
+              echo "PostgreSQL major: ${PG_MAJOR}"
+              if command -v apt-get >/dev/null 2>&1; then
+                apt-get update
+                DEBIAN_FRONTEND=noninteractive apt-get install -y "postgresql-${PG_MAJOR}-postgis-3"
+              elif command -v dnf >/dev/null 2>&1; then
+                dnf install -y "postgis3${PG_MAJOR//./}" || dnf install -y postgis
+              else
+                echo "::error::PostGIS belum ada dan package manager tidak dikenali."
+                exit 1
+              fi
+              systemctl reload postgresql 2>/dev/null || true
+              if ! PGPASSWORD="$DB_PASS" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" \
+                -tc "SELECT 1 FROM pg_available_extensions WHERE name = 'postgis'" | grep -q 1; then
+                echo "::error::PostGIS masih belum tersedia setelah instalasi. Periksa paket PostgreSQL di VPS."
+                exit 1
+              fi
+              echo "PostGIS berhasil terpasang."
             fi
 
             echo "[5/8] Memasang dependensi dan build..."
