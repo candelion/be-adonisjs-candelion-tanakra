@@ -91,7 +91,10 @@ for file_path in sorted(candidates):
         sys.exit(1)
 
 if not found_domain:
-    print(f'::error::Server block {domain_marker} tidak ditemukan di {nginx_root}.')
-    sys.exit(1)
+    print(
+        f'::warning::Server block {domain_marker} tidak ditemukan di {nginx_root}. '
+        'Alias /api-tanakra tidak dipasang; periksa konfigurasi nginx hiwayapi.com.'
+    )
+    sys.exit(0)
 
 print(f'Blok {prefix} dipasang pada: {updated_files}')

@@ -27,8 +27,12 @@ jobs:
           script: |
             set -euo pipefail
             export NVM_DIR="$HOME/.nvm"
+            # .bashrc/nvm sering memakai variabel interaktif (PS1) dan perintah
+            # yang boleh gagal. Matikan errexit+nounset sementara saat memuatnya.
+            set +eu
             [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-            source ~/.bashrc || true
+            source ~/.bashrc 2>/dev/null || true
+            set -euo pipefail
 
             echo "[0/8] Pemeriksaan awal..."
             command -v node >/dev/null 2>&1 || { echo "::error::Node.js tidak ditemukan. Pasang Node 24 via nvm."; exit 1; }
@@ -125,6 +129,7 @@ jobs:
             npm ci
             node ace build
             cp .env build/.env
+            cp package-lock.json build/package-lock.json
             mkdir -p build/tmp
             cd build
             npm ci --omit=dev
