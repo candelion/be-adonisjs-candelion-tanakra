@@ -22,6 +22,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   // Sesi
   SESSION_DRIVER: Env.schema.enum(['cookie', 'memory', 'database'] as const),
   SESSION_LIFETIME_HOURS: Env.schema.number.optional(),
+  SESSION_SAME_SITE: Env.schema.enum.optional(['strict', 'lax', 'none'] as const),
 
   // Database (PostgreSQL + PostGIS)
   DB_HOST: Env.schema.string({ format: 'host' }),

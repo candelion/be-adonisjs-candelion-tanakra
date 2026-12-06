@@ -20,7 +20,9 @@ const sessionConfig = defineConfig({
     path: '/',
     httpOnly: true,
     secure: app.inProduction,
-    sameSite: 'strict',
+    // 'none' dipakai bila frontend dan API berbeda domain (mis. hiwayapi.com).
+    // Harus tetap Secure di produksi. Default aman: strict.
+    sameSite: env.get('SESSION_SAME_SITE') ?? 'strict',
   },
 
   store: env.get('SESSION_DRIVER'),
