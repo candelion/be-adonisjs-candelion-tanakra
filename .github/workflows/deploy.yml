@@ -125,16 +125,34 @@ jobs:
               PG_MAJOR=$(PGPASSWORD="$DB_PASS" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" \
                 -At -c "SHOW server_version" | cut -d. -f1 | tr -d ' ')
               echo "PostgreSQL major: ${PG_MAJOR}"
+
               if command -v apt-get >/dev/null 2>&1; then
-                apt-get update
-                DEBIAN_FRONTEND=noninteractive apt-get install -y "postgresql-${PG_MAJOR}-postgis-3"
+                # Mirror Cloudeka di VPS ini sering macet. Pakai archive resmi Ubuntu
+                # lewat source list sementara agar tidak mengubah sources utama.
+                . /etc/os-release
+                CODENAME="${VERSION_CODENAME:-noble}"
+                printf 'deb https://archive.ubuntu.com/ubuntu %s main universe\ndeb https://archive.ubuntu.com/ubuntu %s-updates main universe\ndeb https://security.ubuntu.com/ubuntu %s-security main universe\n' \
+                  "$CODENAME" "$CODENAME" "$CODENAME" > /tmp/tanakra-ubuntu.list
+                APT_OPTS=(
+                  -o Dir::Etc::sourcelist=/tmp/tanakra-ubuntu.list
+                  -o Dir::Etc::sourceparts=/dev/null
+                  -o APT::Get::List-Cleanup=0
+                  -o Acquire::http::Timeout=30
+                  -o Acquire::https::Timeout=30
+                  -o Acquire::Retries=2
+                )
+                timeout 600 apt-get "${APT_OPTS[@]}" update
+                DEBIAN_FRONTEND=noninteractive timeout 900 apt-get "${APT_OPTS[@]}" \
+                  install -y --no-install-recommends "postgresql-${PG_MAJOR}-postgis-3"
+                rm -f /tmp/tanakra-ubuntu.list
               elif command -v dnf >/dev/null 2>&1; then
-                dnf install -y "postgis3${PG_MAJOR//./}" || dnf install -y postgis
+                timeout 600 dnf install -y "postgis3${PG_MAJOR//./}" || timeout 600 dnf install -y postgis
               else
                 echo "::error::PostGIS belum ada dan package manager tidak dikenali."
                 exit 1
               fi
-              systemctl reload postgresql 2>/dev/null || true
+
+              timeout 30 systemctl reload postgresql 2>/dev/null || true
               if ! PGPASSWORD="$DB_PASS" psql -h "$DB_HOST" -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" \
                 -tc "SELECT 1 FROM pg_available_extensions WHERE name = 'postgis'" | grep -q 1; then
                 echo "::error::PostGIS masih belum tersedia setelah instalasi. Periksa paket PostgreSQL di VPS."
